@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: "/images/capa-img-link-public.png",
-        width: 1920,
-        height: 1080,
+        url: "/images/og-fcopontes.png",
+        width: 1200,
+        height: 630,
         alt: title,
       },
     ],
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/images/capa-img-link-public.png"],
+    images: ["/images/og-fcopontes.png"],
   },
 };
 

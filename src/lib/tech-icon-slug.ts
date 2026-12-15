@@ -13,6 +13,7 @@ const TECH_ICON_SLUGS: Record<string, string> = {
   PostgreSQL: "postgresql",
   Prisma: "prisma",
   Docker: "docker",
+  AWS: "aws",
   "Tailwind CSS": "tailwindcss",
   Redis: "redis",
   MySQL: "mysql",

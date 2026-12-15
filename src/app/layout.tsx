@@ -50,9 +50,9 @@ export const metadata: Metadata = {
       "Portfólio de Francisco Pontes, Engenheiro de Software Full Stack em Fortaleza. Experiência em React, Next.js, Node.js, TypeScript e DevOps, da ideia ao lançamento.",
     images: [
       {
-        url: "/images/capa-img-link-public.png",
-        width: 1920,
-        height: 1080,
+        url: "/images/og-fcopontes.png",
+        width: 1200,
+        height: 630,
         alt: "Francisco Pontes — Engenheiro de Software Full Stack",
       },
     ],
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     title: "Francisco Pontes: Engenheiro de Software Full Stack",
     description:
       "Portfólio de Francisco Pontes, Engenheiro de Software Full Stack em Fortaleza. Experiência em React, Next.js, Node.js, TypeScript e DevOps, da ideia ao lançamento.",
-    images: ["/images/capa-img-link-public.png"],
+    images: ["/images/og-fcopontes.png"],
   },
   robots: {
     index: true,
@@ -87,6 +87,7 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Francisco Pontes — Portfólio",
+  alternateName: "fcopontes",
   url: siteUrl,
   inLanguage: "pt-BR",
   publisher: {
@@ -99,7 +100,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Francisco Pontes",
-  alternateName: "FCOPTS",
+  alternateName: ["fcopontes", "FCOPTS"],
   url: siteUrl,
   image: `${siteUrl}/pontes.jpg`,
   jobTitle: "Engenheiro de Software",
@@ -127,7 +128,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="overflow-x-clip">
+    <html lang="pt-BR" className="overflow-x-clip" data-scroll-behavior="smooth">
       <head>
         <script
           type="application/ld+json"

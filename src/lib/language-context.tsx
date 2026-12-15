@@ -8,13 +8,9 @@ import {
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 
 export type Lang = "pt" | "en";
-
-export const LANG_FLAG: Record<Lang, string> = {
-  pt: "🇧🇷",
-  en: "🇺🇸",
-};
 
 type LanguageContextValue = {
   lang: Lang;
@@ -82,7 +78,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LanguageContext.Provider value={value}>
-      {children}
+      {/* Framer Motion only honors the system "reduce motion" setting when told to. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LanguageContext.Provider>
   );
 }

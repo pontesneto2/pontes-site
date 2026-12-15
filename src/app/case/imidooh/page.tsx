@@ -3,56 +3,47 @@
 import Image from "next/image";
 import CaseHero from "@/components/case/CaseHero";
 import CaseContent from "@/components/case/CaseContent";
+import DiagramScroll from "@/components/case/DiagramScroll";
 import CaseCTA from "@/components/case/CaseCTA";
 import ClickableImage from "@/components/case/ClickableImage";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { getCaseStudy } from "@/lib/case-studies";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 /* ═══════════════════════════════════════════
    DADOS DO ESTUDO DE CASO — iMidooh
    ═══════════════════════════════════════════ */
 
+const facts = getCaseStudy("imidooh");
+
 const heroData = {
   title: {
-    pt: "iMidooh — Gerenciamento de Mídia DOOH",
-    en: "iMidooh — DOOH Media Management",
+    pt: "iMidooh: Gerenciamento de Mídia DOOH",
+    en: "iMidooh: DOOH Media Management",
   },
   subtitle: {
-    pt: "Plataforma de Gerenciamento de Mídia DOOH",
-    en: "DOOH Media Management Platform",
+    pt: "Plataforma SaaS para Painéis Digital Out of Home",
+    en: "SaaS Platform for Digital Out of Home Panels",
   },
-  description: {
-    pt: "Construção de uma base SaaS escalável voltada para operações de mídia Digital Out Of Home, com foco em arquitetura sólida, organização modular e preparação para expansão multi-tenant.",
-    en: "Building a scalable SaaS foundation for Digital Out Of Home media operations, focused on solid architecture, modular organization, and readiness for multi-tenant expansion.",
-  },
-  tags: [
-    "TypeScript",
-    "Docker",
-    "React Native",
-    "Next.js",
-    "Node.js",
-    "Express.js",
-    "NestJS",
-    "PostgreSQL",
-    "Prisma",
-  ],
+  description: facts.description,
+  metrics: facts.metrics,
 };
 
 const summaryData: Array<{ label: Bilingual; value: Bilingual }> = [
   { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "Plataforma SaaS B2B2C", en: "B2B2C SaaS Platform" } },
   { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Full-Stack / Arquitetura", en: "Full-Stack / Architecture" } },
-  { label: { pt: "Modelo", en: "Model" }, value: { pt: "B2B2C · White-label ready", en: "B2B2C · White-label ready" } },
+  facts.owner,
+  { label: { pt: "Plataformas", en: "Platforms" }, value: { pt: "Mobile + Web/Admin", en: "Mobile + Web/Admin" } },
   { label: { pt: "Status", en: "Status" }, value: { pt: "Descontinuado", en: "Discontinued" } },
-  { label: { pt: "Ano", en: "Year" }, value: { pt: "2025–2026", en: "2025–2026" } },
-  { label: { pt: "Empresa", en: "Company" }, value: { pt: "Click Software House", en: "Click Software House" } },
+  { label: { pt: "Duração", en: "Duration" }, value: { pt: "6 meses (2025 a 2026)", en: "6 months (2025 to 2026)" } },
 ];
 
 const challengesData = {
   title: { pt: "Principais Desafios Enfrentados", en: "Key Challenges Faced" },
   intro: {
-    pt: "A complexidade do iMidooh não estava apenas no código, mas na modelagem de um produto que precisava nascer preparado para crescer.",
-    en: "iMidooh's complexity wasn't just in the code, but in modeling a product that needed to be built ready to grow from day one.",
+    pt: "A maior complexidade do iMidooh estava na modelagem: o produto precisava nascer preparado para crescer.",
+    en: "iMidooh's biggest complexity was in the modeling: the product had to be built ready to grow from day one.",
   },
   items: [
     {
@@ -71,23 +62,9 @@ const challengesData = {
 };
 
 const kpisData: Array<{ text: Bilingual }> = [
-  { text: { pt: "Arquitetura modular", en: "Modular architecture" } },
-  { text: { pt: "Banco relacional normalizado", en: "Normalized relational database" } },
-  { text: { pt: "Containerização com Docker", en: "Containerization with Docker" } },
-  { text: { pt: "Ambientes isolados (dev / staging / prod)", en: "Isolated environments (dev / staging / prod)" } },
-  { text: { pt: "Base preparada para multi-tenancy", en: "Foundation ready for multi-tenancy" } },
-];
-
-const stackData = [
-  "Docker",
-  "TypeScript",
-  "React Native",
-  "Next.js",
-  "Node.js",
-  "Express.js",
-  "NestJS",
-  "PostgreSQL",
-  "Prisma",
+  { text: { pt: "Arquitetura modular, com um módulo NestJS por domínio", en: "Modular architecture, with one NestJS module per domain" } },
+  { text: { pt: "Banco relacional normalizado, com tenant_id em cada registro", en: "Normalized relational database, with a tenant_id on every record" } },
+  { text: { pt: "Containers Docker em três ambientes (dev, staging e produção)", en: "Docker containers across three environments (dev, staging and production)" } },
 ];
 
 /* ═══════════════════════════════════════════
@@ -97,7 +74,8 @@ const stackData = [
 function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <svg viewBox="0 0 800 420" className="w-full h-auto" role="img" aria-label="Diagrama da arquitetura do iMidooh">
+    <DiagramScroll>
+    <svg viewBox="0 0 800 420" className="w-full h-auto" role="img" aria-label={tr(lang, { pt: "Diagrama da arquitetura do iMidooh", en: "iMidooh architecture diagram" })}>
       <defs>
         <marker id="imidooh-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" />
@@ -114,7 +92,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       <rect x="8" y="162" width="150" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
       <text x="83" y="183" textAnchor="middle" fontSize="11" fill="#e4e4e7" fontWeight="600">Next.js</text>
-      <text x="83" y="198" textAnchor="middle" fontSize="9" fill="#a1a1aa">{t({ pt: "Admin: painéis, campanhas, métricas", en: "Admin: panels, campaigns, metrics" })}</text>
+      <text x="83" y="198" textAnchor="middle" fontSize="9" fill="#a1a1aa">{t({ pt: "Admin: painéis e campanhas", en: "Admin: panels and campaigns" })}</text>
 
       <line x1="158" y1="118" x2="192" y2="152" stroke="#8b5cf6" strokeWidth="1.6" markerEnd="url(#imidooh-arrow)" />
       <line x1="158" y1="188" x2="192" y2="168" stroke="#8b5cf6" strokeWidth="1.6" markerEnd="url(#imidooh-arrow)" />
@@ -133,7 +111,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
       {/* Docker boundary */}
       <rect x="358" y="70" width="434" height="290" rx="16" fill="none" stroke="rgba(139,92,246,0.35)" strokeDasharray="5 5" />
       <text x="374" y="64" fontSize="9.5" fill="#a78bfa" letterSpacing="0.08em">
-        {t({ pt: "DOCKER — DEV · STAGING · PROD", en: "DOCKER — DEV · STAGING · PROD" })}
+        {t({ pt: "DOCKER: DEV · STAGING · PROD", en: "DOCKER: DEV · STAGING · PROD" })}
       </text>
 
       {/* Service modules row */}
@@ -168,8 +146,8 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         </g>
       ))}
 
-      <text x="574" y="182" textAnchor="middle" fontSize="8.5" fill="#a1a1aa">
-        {t({ pt: "Módulos NestJS com fronteiras claras de domínio", en: "NestJS modules with clear domain boundaries" })}
+      <text x="586" y="186" fontSize="8.5" fill="#a1a1aa">
+        {t({ pt: "Módulos NestJS por domínio", en: "One NestJS module per domain" })}
       </text>
 
       <line x1="574" y1="162" x2="574" y2="214" stroke="#8b5cf6" strokeWidth="1.6" markerEnd="url(#imidooh-arrow)" />
@@ -196,6 +174,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         {t({ pt: "Cada camada (gateway, módulos, dados) versionada e implantável de forma independente", en: "Each layer (gateway, modules, data) is versioned and independently deployable" })}
       </text>
     </svg>
+    </DiagramScroll>
   );
 }
 
@@ -211,7 +190,7 @@ function DeviceShot({
   maxWidth = 230,
 }: {
   src: string;
-  alt: string;
+  alt: string | Bilingual;
   caption: Bilingual;
   rotate: string;
   maxWidth?: number;
@@ -222,7 +201,7 @@ function DeviceShot({
       <div className="relative rounded-[1.5rem] overflow-hidden shadow-2xl shadow-black/60">
         <ClickableImage src={src} alt={alt} sizes={`${maxWidth}px`} aspectRatio="2160/3840" className="object-contain" />
       </div>
-      <p className="mt-3 text-center text-xs text-zinc-500">{tr(lang, caption)}</p>
+      <p className="mt-3 text-center text-xs text-zinc-400">{tr(lang, caption)}</p>
     </div>
   );
 }
@@ -233,14 +212,14 @@ function ShowcaseHero() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
         <DeviceShot
           src="/images/imidooh-estudo-caso-mapa.png"
-          alt="Mapa de descoberta de painéis DOOH do iMidooh"
+          alt={{ pt: "Mapa de descoberta de painéis DOOH do iMidooh", en: "iMidooh map for discovering DOOH panels" }}
           caption={{ pt: "Descoberta de mídia por mapa, com filtros de oferta e fluxo", en: "Map-based media discovery, with offer and traffic filters" }}
           rotate="-1.5deg"
           maxWidth={260}
         />
         <DeviceShot
           src="/images/imidooh-estudo-caso-detalhe-painel.png"
-          alt="Detalhe de um painel disponível para contratação no iMidooh"
+          alt={{ pt: "Detalhe de um painel disponível para contratação no iMidooh", en: "Detail of a panel available for booking on iMidooh" }}
           caption={{ pt: "Ficha do painel: preço, disponibilidade e especificações técnicas", en: "Panel record: price, availability and technical specs" }}
           rotate="1.5deg"
           maxWidth={260}
@@ -259,21 +238,21 @@ function useSectionsData(lang: "pt" | "en") {
 
   return [
     {
-      title: { pt: "Visão Estratégica", en: "Strategic Vision" },
+      title: { pt: "Contexto e Escopo", en: "Context and Scope" },
       children: (
         <>
           <p>
             {t({
-              pt: "O iMidooh nasceu com o objetivo de estruturar e escalar operações de mídia DOOH (Digital Out Of Home), oferecendo uma plataforma centralizada para gerenciamento de campanhas em painéis de LED distribuídos em múltiplas localidades — com base sólida para evolução SaaS.",
-              en: "iMidooh was built to structure and scale DOOH (Digital Out Of Home) media operations, offering a centralized platform for managing campaigns across LED panels distributed in multiple locations — with a solid foundation for SaaS evolution.",
+              pt: "O iMidooh nasceu para estruturar operações de mídia DOOH (Digital Out of Home) em uma plataforma centralizada, com gerenciamento de campanhas em painéis de LED distribuídos em várias localidades e uma base pronta para evoluir como SaaS.",
+              en: "iMidooh was created to structure DOOH (Digital Out of Home) media operations on a centralized platform, with campaign management across LED panels in multiple locations and a foundation ready to evolve as a SaaS.",
             })}
           </p>
 
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6 items-start">
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-              <h4 className="text-sm font-semibold text-white mb-3">
+              <h3 className="text-sm font-semibold text-white mb-3">
                 {t({ pt: "O que precisava funcionar desde o dia 1", en: "What needed to work from day one" })}
-              </h4>
+              </h3>
               <ul className="space-y-2">
                 {[
                   { pt: "Atualizar conteúdos remotamente com previsibilidade", en: "Updating content remotely, predictably" },
@@ -292,7 +271,7 @@ function useSectionsData(lang: "pt" | "en") {
               <div className="relative h-48 sm:h-56">
                 <Image
                   src="/logo-dooh.png"
-                  alt={t({ pt: "iMidooh — Gerenciamento de Mídia DOOH", en: "iMidooh — DOOH Media Management" })}
+                  alt={t({ pt: "iMidooh: Gerenciamento de Mídia DOOH", en: "iMidooh: DOOH Media Management" })}
                   fill
                   sizes="(max-width: 768px) 100vw, 520px"
                   className="object-cover object-center opacity-90"
@@ -305,13 +284,13 @@ function useSectionsData(lang: "pt" | "en") {
       ),
     },
     {
-      title: { pt: "Contexto e Construção do Produto", en: "Context and Product Construction" },
+      title: { pt: "Construção do Produto", en: "Product Construction" },
       children: (
         <>
           <p>
             {t({
-              pt: "O desenvolvimento começou com um discovery profundo: fluxos operacionais, perfis de usuários, regras de exibição e limitações do ecossistema físico dos painéis. A estratégia foi evitar improviso e construir uma base modular pronta para escalar.",
-              en: "Development began with a deep discovery phase: operational flows, user profiles, display rules, and the physical limitations of the panel ecosystem. The strategy was to avoid improvisation and build a modular foundation ready to scale.",
+              pt: "O desenvolvimento começou com um discovery dos fluxos operacionais, dos perfis de usuário, das regras de exibição e das limitações físicas dos painéis. A partir dele, construí uma base modular.",
+              en: "Development began with a discovery of the operational flows, user profiles, display rules and physical limitations of the panels. From there, I built a modular foundation.",
             })}
           </p>
 
@@ -334,7 +313,7 @@ function useSectionsData(lang: "pt" | "en") {
                 key={card.title}
                 className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5"
               >
-                <h4 className="text-sm font-semibold text-white">{card.title}</h4>
+                <h3 className="text-sm font-semibold text-white">{card.title}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -343,13 +322,13 @@ function useSectionsData(lang: "pt" | "en") {
       ),
     },
     {
-      title: { pt: "Arquitetura e Decisões Técnicas", en: "Architecture and Technical Decisions" },
+      title: { pt: "Arquitetura e Infraestrutura", en: "Architecture and Infrastructure" },
       children: (
         <>
           <p>
             {t({
-              pt: "A arquitetura foi desenhada para ser desacoplada, modular e fácil de manter — com módulos de domínio bem definidos (painéis/mídia, campanhas/reservas, métricas) por trás de um único gateway, e um modelo de dados preparado para múltiplos clientes desde a primeira migração.",
-              en: "The architecture was designed to be decoupled, modular and easy to maintain — with well-defined domain modules (panels/media, campaigns/bookings, metrics) behind a single gateway, and a data model ready for multiple clients from the very first migration.",
+              pt: "A arquitetura é modular e desacoplada: os módulos de domínio (painéis e mídia, campanhas e reservas, métricas) ficam atrás de um único gateway, e o modelo de dados foi preparado para múltiplos clientes desde a primeira migração.",
+              en: "The architecture is modular and decoupled: the domain modules (panels and media, campaigns and bookings, metrics) sit behind a single gateway, and the data model was prepared for multiple clients from the very first migration.",
             })}
           </p>
 
@@ -384,7 +363,7 @@ function useSectionsData(lang: "pt" | "en") {
                 key={card.title.pt}
                 className="group rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300"
               >
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -424,15 +403,15 @@ function useSectionsData(lang: "pt" | "en") {
             <div>
               <p>
                 {t({
-                  pt: "Cada painel de mídia carrega dados operacionais (localização, resolução, disponibilidade por dia da semana, preço) e dados de performance (visualizações por dia, audiência única, taxa de conversão e avaliação), com a demografia da audiência quebrada por faixa etária. Esse modelo permitia que o cliente decidisse contratar com base em dado real, não em estimativa comercial.",
-                  en: "Each media panel carries operational data (location, resolution, weekly availability, price) and performance data (daily views, unique audience, conversion rate and rating), with audience demographics broken down by age range. This model let clients decide whether to book based on real data, not a sales estimate.",
+                  pt: "Cada painel de mídia carrega dados operacionais (localização, resolução, disponibilidade por dia da semana, preço) e de performance (visualizações por dia, audiência única, taxa de conversão e avaliação), com a demografia da audiência por faixa etária. O modelo foi desenhado para o cliente decidir a contratação com base nesses dados.",
+                  en: "Each media panel carries operational data (location, resolution, weekly availability, price) and performance data (daily views, unique audience, conversion rate and rating), with audience demographics by age range. The model was designed so clients could decide on a booking based on that data.",
                 })}
               </p>
 
               <div className="mt-6 rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-                <h4 className="text-sm font-semibold text-white mb-3">
+                <h3 className="text-sm font-semibold text-white mb-3">
                   {t({ pt: "Entidades centrais do modelo de dados", en: "Core entities in the data model" })}
-                </h4>
+                </h3>
                 <ul className="space-y-2">
                   {[
                     { pt: "Painel/Mídia: localização, resolução, preço e janelas de disponibilidade", en: "Panel/Media: location, resolution, price and availability windows" },
@@ -451,7 +430,7 @@ function useSectionsData(lang: "pt" | "en") {
 
             <DeviceShot
               src="/images/imidooh-estudo-caso-metricas.png"
-              alt="Tela de métricas e demografia de audiência de um painel DOOH"
+              alt={{ pt: "Tela de métricas e demografia de audiência de um painel DOOH", en: "Metrics and audience demographics screen for a DOOH panel" }}
               caption={{ pt: "Métricas por painel: visualizações, audiência, conversão e demografia", en: "Per-panel metrics: views, audience, conversion and demographics" }}
               rotate="1deg"
             />
@@ -465,15 +444,15 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "A execução cobriu regras de campanhas, controle de exibição e gestão de painéis — com integração clara entre backend, painel administrativo e operação mobile.",
-              en: "Execution covered campaign rules, display control and panel management — with clear integration between backend, admin panel and mobile operations.",
+              pt: "A execução cobriu as regras de campanha, o controle de exibição e a gestão de painéis, integrando backend, painel administrativo e operação mobile.",
+              en: "Execution covered campaign rules, display control and panel management, integrating the backend, admin panel and mobile operations.",
             })}
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "Princípios de implementação", en: "Implementation principles" })}
-            </h4>
+            </h3>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 { pt: "Código organizado e previsível", en: "Organized, predictable code" },
@@ -519,8 +498,8 @@ function useSectionsData(lang: "pt" | "en") {
           </ul>
           <p>
             {t({
-              pt: "O projeto foi estruturado desde o início considerando observabilidade e crescimento operacional.",
-              en: "The project was structured from the start with observability and operational growth in mind.",
+              pt: "A estrutura também já considerava observabilidade e crescimento da operação.",
+              en: "The structure also already accounted for observability and operational growth.",
             })}
           </p>
         </>
@@ -528,20 +507,21 @@ function useSectionsData(lang: "pt" | "en") {
     },
     {
       title: { pt: "Impacto do Projeto", en: "Project Impact" },
+      kind: "impact" as const,
       children: (
         <>
           <p>
             {t({
-              pt: "O iMidooh consolidou uma base robusta para centralização da operação de mídia DOOH, reduzindo dependência de processos manuais e preparando o caminho para expansão comercial.",
-              en: "iMidooh established a robust foundation for centralizing DOOH media operations, reducing reliance on manual processes and paving the way for commercial expansion.",
+              pt: "O iMidooh reuniu a operação de mídia DOOH em uma única base, para reduzir a dependência de processos manuais e preparar a expansão comercial.",
+              en: "iMidooh brought DOOH media operations into a single base, to reduce reliance on manual processes and prepare for commercial expansion.",
             })}
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "Além da solução técnica, o projeto consolidou um modelo arquitetural replicável para produtos SaaS — com foco em organização, escalabilidade e manutenção.",
-                en: "Beyond the technical solution, the project established a replicable architectural model for SaaS products — focused on organization, scalability and maintainability.",
+                pt: "A organização em módulos também serve de referência para outros produtos SaaS.",
+                en: "The modular organization also serves as a reference for other SaaS products.",
               })}
             </p>
           </div>
@@ -549,8 +529,8 @@ function useSectionsData(lang: "pt" | "en") {
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "O projeto foi descontinuado antes da fase comercial, mas chegou até um ponto de maturidade técnica claro: modelo de dados pronto para múltiplos clientes, módulos de domínio isolados, métricas reais de performance por painel e uma infraestrutura containerizada em três ambientes. É esse ponto de parada — não uma versão incompleta — que este estudo de caso documenta.",
-                en: "The project was discontinued before its commercial phase, but it reached a clear point of technical maturity: a data model ready for multiple clients, isolated domain modules, real per-panel performance metrics, and containerized infrastructure across three environments. That stopping point — not an unfinished version — is what this case study documents.",
+                pt: "O projeto foi descontinuado antes da fase comercial. Até ali, já tinha o modelo de dados pronto para múltiplos clientes, os módulos de domínio isolados, as métricas de performance por painel e a infraestrutura containerizada em três ambientes.",
+                en: "The project was discontinued before its commercial phase. By then it already had a data model ready for multiple clients, isolated domain modules, per-panel performance metrics and containerized infrastructure across three environments.",
               })}
             </p>
           </div>
@@ -562,13 +542,13 @@ function useSectionsData(lang: "pt" | "en") {
       children: (
         <>
           <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "O que optei por não fazer", en: "What I chose not to build" })}
-            </h4>
+            </h3>
             <ul className="space-y-2">
               {[
-                { pt: "Isolamento por schema por tenant: fiquei num schema único com chaves de tenant, mais simples de operar sozinho, sabendo que teria que revisitar isso antes de qualquer cliente real em produção.", en: "Per-tenant schema isolation: stayed on a single schema with tenant keys, simpler to run solo, knowing it would need revisiting before any real client hit production." },
-                { pt: "Billing e assinaturas: o projeto foi descontinuado antes da fase comercial, então não construí cobrança — priorizei deixar o modelo de dados pronto para isso depois.", en: "Billing and subscriptions: the project was discontinued before the commercial phase, so I didn't build charging — I prioritized leaving the data model ready for it later." },
+                { pt: "Isolamento por schema por tenant: fiquei em um schema único com chaves de tenant, mais simples de operar sozinho, sabendo que precisaria revisitar isso antes de qualquer cliente real em produção.", en: "Per-tenant schema isolation: I stayed on a single schema with tenant keys, simpler to run solo, knowing it would need revisiting before any real client hit production." },
+                { pt: "Cobrança e assinaturas: como o projeto foi descontinuado antes da fase comercial, priorizei deixar o modelo de dados pronto para isso depois.", en: "Billing and subscriptions: since the project was discontinued before the commercial phase, I prioritized leaving the data model ready for it later." },
               ].map((item) => (
                 <li key={item.pt} className="flex items-start gap-3 text-sm text-zinc-300">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
@@ -579,13 +559,13 @@ function useSectionsData(lang: "pt" | "en") {
           </div>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "O que eu faria diferente hoje", en: "What I'd do differently today" })}
-            </h4>
+            </h3>
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "Investiria em testes automatizados de provisionamento de tenant desde o início, em vez de validar isso manualmente a cada módulo novo. Com o projeto parado num ponto de maturidade técnica, essa é a lacuna mais clara entre o que existe hoje e o que precisaria pra receber o primeiro cliente com segurança.",
-                en: "I'd invest in automated tenant-provisioning tests from the start instead of validating it manually with every new module. With the project stopped at a clear point of technical maturity, that's the clearest gap between what exists today and what it would take to safely onboard the first client.",
+                pt: "Investiria em testes automatizados de provisionamento de tenant desde o início. Eu validava isso manualmente a cada módulo novo, e essa é a principal lacuna para receber o primeiro cliente com segurança.",
+                en: "I'd invest in automated tenant-provisioning tests from the start. I validated this manually with every new module, and it's the main gap before safely onboarding a first client.",
               })}
             </p>
           </div>
@@ -632,14 +612,10 @@ export default function ImidoohCasePage() {
         {/* ── CONTEÚDO ── */}
         <CaseContent
           summary={summaryData}
-          intro={{
-            pt: "O iMidooh representa a construção de uma base SaaS escalável voltada para operações de mídia DOOH, com foco em arquitetura sólida, organização modular e preparação para expansão multi-tenant.",
-            en: "iMidooh represents the construction of a scalable SaaS foundation for DOOH media operations, focused on solid architecture, modular organization and readiness for multi-tenant expansion.",
-          }}
           sections={sectionsData}
           challenges={challengesData}
           kpis={kpisData}
-          stack={stackData}
+          stack={facts.stack}
         />
 
         {/* ── CTA ── */}

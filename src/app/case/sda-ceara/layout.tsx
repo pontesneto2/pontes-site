@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import CaseJsonLd from "@/components/case/CaseJsonLd";
 
-const title = "SDA Ceará — Estudo de Caso de Engenharia Mobile";
+const title = "Estudo de Caso: SDA Ceará";
 const description =
-  "Estudo de caso de engenharia por Francisco Pontes, desenvolvedor mobile: evolução do app oficial da Secretaria do Desenvolvimento Agrário do Ceará (SDA) — migração modular de um sistema legado para produção, com 1.000+ usuários ativos e 200+ logins simultâneos orquestrados em Kubernetes.";
+  "Evolução do app oficial da Secretaria do Desenvolvimento Agrário do Ceará (SDA): migração de um sistema legado módulo por módulo, em produção, com 1.000+ usuários ativos, 300+ logins simultâneos e orquestração em Kubernetes.";
 
 export const metadata: Metadata = {
   title,
@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/images/capa-sda-app-v2.png"
         datePublished="2026-07-20"
-        dateModified="2026-07-20"
+        dateModified="2026-12-15"
       />
       {children}
     </>

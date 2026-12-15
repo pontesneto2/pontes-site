@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CaseJsonLd from "@/components/case/CaseJsonLd";
 
-const title = "Estudo de Caso: IDA — Indicadores de Demandas e Ações (SDA Ceará)";
+const title = "Estudo de Caso: IDA, Indicadores de Demandas e Ações (SDA Ceará)";
 const description =
   "Painel de Business Intelligence para a Secretaria do Desenvolvimento Agrário do Ceará: cadastro, movimentação e visualização de indicadores de demandas e ações nos 184 municípios do estado.";
 
@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/images/capa-id.png"
         datePublished="2026-07-24"
-        dateModified="2026-07-24"
+        dateModified="2026-12-15"
       />
       {children}
     </>

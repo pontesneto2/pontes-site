@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CaseJsonLd from "@/components/case/CaseJsonLd";
 
-const title = "Case Study: PAA-Leite — Ceará's Milk Program (SDA Ceará)";
+const title = "Case Study: PAA-Leite, Ceará's Milk Program (SDA Ceará)";
 const description =
   "Operational management system for PAA-Leite at the Ceará State Agrarian Development Secretariat: producer validation, beneficiary registration, and dairy tank and delivery monitoring.";
 
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: "/images/capa-paa-leite.png",
         width: 1200,
         height: 630,
-        alt: "PAA-Leite — Food Acquisition Program, Milk modality system",
+        alt: "PAA-Leite: Food Acquisition Program, Milk modality system",
       },
     ],
   },
@@ -53,7 +53,8 @@ export default function CaseLayout({
         description={description}
         image="/images/capa-paa-leite.png"
         datePublished="2026-07-27"
-        dateModified="2026-07-27"
+        dateModified="2026-12-15"
+        lang="en"
       />
       {children}
     </>

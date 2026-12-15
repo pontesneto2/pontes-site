@@ -23,7 +23,7 @@ const PROJECTS: Array<{ name: string; tags: string[] }> = [
 
 // Normaliza o rótulo do tag do projeto para o nome exibido em SkillsTools.
 const TAG_TO_SKILL: Record<string, string[]> = {
-  "React Native": ["React Native"],
+  "React Native": ["React & React Native"],
   TypeScript: ["TypeScript"],
   NextJS: ["Next.js"],
   NodeJS: ["Node.js"],
@@ -45,7 +45,7 @@ const TAG_TO_SKILL: Record<string, string[]> = {
   Scriptcase: ["Scriptcase"],
   MongoDB: ["MongoDB"],
   JS: ["JavaScript"],
-  "Java Spring Boot": ["Spring", "Java"],
+  "Java Spring Boot": ["Spring Boot", "Java"],
   TailwindCSS: ["Tailwind CSS"],
   WordPress: ["WordPress"],
   Bootstrap: ["Bootstrap"],

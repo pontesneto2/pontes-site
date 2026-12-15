@@ -15,19 +15,16 @@ const cspDirectives: Record<string, string[]> = {
   "form-action": ["'self'"],
   // 'unsafe-inline': o Next 15 (App Router) injeta scripts inline de bootstrap/
   //   hidratação sem nonce (não há middleware que gere nonce) — obrigatório.
-  // 'wasm-unsafe-eval': o @react-pdf/renderer compila o yoga-layout (WebAssembly)
-  //   no browser ao gerar a proposta em PDF; sem isto "Baixar/Enviar proposta" quebra.
   // dev: 'unsafe-eval' pro React Refresh (HMR).
   "script-src": [
     "'self'",
     "'unsafe-inline'",
-    "'wasm-unsafe-eval'",
     "https://platform.linkedin.com", // badge de perfil do LinkedIn (rodapé)
     ...(isDev ? ["'unsafe-eval'", "https://va.vercel-scripts.com"] : []),
   ],
   // 'unsafe-inline': <style> inline do Next + atributos style do framer-motion.
   "style-src": ["'self'", "'unsafe-inline'"],
-  // data:: SVG de ruído (globals.css) e QR code (toDataURL). blob:: object URLs.
+  // data:: SVG de ruído (globals.css). blob:: object URLs.
   // thum.io/jsdelivr batem com images.remotePatterns (inclusão defensiva).
   // licdn: imagens do badge de perfil do LinkedIn.
   "img-src": ["'self'", "data:", "blob:", "https://image.thum.io", "https://cdn.jsdelivr.net", "https://media.licdn.com", "https://static.licdn.com"],
@@ -97,11 +94,6 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         has: [{ type: "host", value: "pontes-portfolio.vercel.app" }],
         destination: "https://fcopts.com.br/:path*",
-        permanent: true,
-      },
-      {
-        source: "/work-with-me",
-        destination: "/trabalhe-comigo",
         permanent: true,
       },
     ];

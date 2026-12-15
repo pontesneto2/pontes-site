@@ -5,9 +5,8 @@ import { SKILL_NAMES } from "@/components/SkillsTools";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 // Menu superior padrão da home, compartilhado por todas as páginas que não
-// definem um header próprio (case studies, cv, engenharia, 404, ...).
-// A home (page.tsx) e a página /trabalhe-comigo continuam passando props
-// próprias ao SiteHeader por terem CTAs/links específicos.
+// definem um header próprio (case studies, engenharia, 404, ...).
+// A home (page.tsx) passa props próprias ao SiteHeader por ter links específicos.
 const NAV_LINKS: Array<{ href: string; label: Bilingual }> = [
   { href: "/#intro", label: { pt: "Sobre", en: "About" } },
   { href: "/#projects", label: { pt: "Projetos", en: "Projects" } },
@@ -44,8 +43,6 @@ export default function StandardSiteHeader() {
     <SiteHeader
       navLinks={NAV_LINKS}
       searchIndex={searchIndex}
-      cta={{ label: { pt: "Peça um orçamento", en: "Get a quote" }, href: "/trabalhe-comigo" }}
-      ctaBadge={{ pt: "Novo", en: "New" }}
     />
   );
 }

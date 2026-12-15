@@ -7,6 +7,7 @@ export default function CaseJsonLd({
   image,
   datePublished,
   dateModified,
+  lang = "pt",
 }: {
   slug: string;
   headline: string;
@@ -14,14 +15,17 @@ export default function CaseJsonLd({
   image: string;
   datePublished: string;
   dateModified: string;
+  lang?: "pt" | "en";
 }) {
-  const url = `${siteUrl}/case/${slug}`;
+  const isEn = lang === "en";
+  const url = `${siteUrl}${isEn ? "/en" : ""}/case/${slug}`;
 
   const techArticleJsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     headline,
     description,
+    inLanguage: isEn ? "en" : "pt-BR",
     image: image.startsWith("http") ? image : `${siteUrl}${image}`,
     datePublished,
     dateModified,
@@ -46,8 +50,8 @@ export default function CaseJsonLd({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Início", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Projetos", item: `${siteUrl}/#projects` },
+      { "@type": "ListItem", position: 1, name: isEn ? "Home" : "Início", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: isEn ? "Projects" : "Projetos", item: `${siteUrl}/#projects` },
       { "@type": "ListItem", position: 3, name: headline, item: url },
     ],
   };

@@ -3,15 +3,19 @@
 import ClickableImage from "@/components/case/ClickableImage";
 import CaseHero from "@/components/case/CaseHero";
 import CaseContent from "@/components/case/CaseContent";
+import DiagramScroll from "@/components/case/DiagramScroll";
 import CaseCTA from "@/components/case/CaseCTA";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { getCaseStudy } from "@/lib/case-studies";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 /* ═══════════════════════════════════════════
    DADOS DO ESTUDO DE CASO: IDA — Indicadores de
    Demandas e Ações (SDA Ceará)
    ═══════════════════════════════════════════ */
+
+const facts = getCaseStudy("sda-indicadores");
 
 const heroData = {
   title: {
@@ -22,27 +26,24 @@ const heroData = {
     pt: "Painel de Indicadores de Demandas e Ações da Secretaria do Desenvolvimento Agrário",
     en: "Demand and Action Indicators Dashboard for the State Agrarian Development Secretariat",
   },
-  description: {
-    pt: "Sistema web desenvolvido para a SDA Ceará para cadastrar, acompanhar e cruzar indicadores de demandas e ações estratégicas dos programas da secretaria, com cobertura dos 184 municípios do estado e um relatório em Power BI, embutido na home, para apresentar os dados já tratados e analisados.",
-    en: "Web system built for SDA Ceará to register, track and cross-reference demand and action indicators for the Secretariat's programs, covering all 184 municipalities of the state, with a Power BI report embedded on the home screen to present already treated and analyzed data.",
-  },
-  tags: ["PHP", "Laravel", "PostgreSQL", "SQL", "Power BI", "Docker", "Git"],
+  description: facts.description,
+  metrics: facts.metrics,
 };
 
 const summaryData: Array<{ label: Bilingual; value: Bilingual }> = [
   { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "Sistema Web + Admin", en: "Web + Admin System" } },
   { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Analista de Sistemas", en: "Systems Analyst" } },
-  { label: { pt: "Idealizador", en: "Idealized by" }, value: { pt: "SDA Ceará", en: "SDA Ceará" } },
+  facts.owner,
+  { label: { pt: "Plataformas", en: "Platforms" }, value: { pt: "Web + PWA", en: "Web + PWA" } },
   { label: { pt: "Status", en: "Status" }, value: { pt: "Em produção", en: "In production" } },
   { label: { pt: "Duração", en: "Duration" }, value: { pt: "6 meses de produção", en: "6 months in production" } },
-  { label: { pt: "Cobertura", en: "Coverage" }, value: { pt: "184/184 municípios do CE", en: "184/184 CE municipalities" } },
 ];
 
 const challengesData = {
   title: { pt: "Principais Desafios Enfrentados", en: "Key Challenges Faced" },
   intro: {
-    pt: "O IDA precisava transformar planilhas e registros dispersos de demandas e ações em um painel único, confiável para os 184 municípios do Ceará e simples o bastante para gestores tomarem decisões sem depender de exportações manuais.",
-    en: "IDA needed to turn scattered spreadsheets and demand/action records into a single, reliable dashboard covering all 184 municipalities of Ceará — simple enough for managers to make decisions without relying on manual exports.",
+    pt: "O IDA precisava transformar planilhas e registros dispersos em um painel único, confiável para os 184 municípios do Ceará e simples o bastante para os gestores decidirem sem depender de exportações manuais.",
+    en: "IDA had to turn scattered spreadsheets and records into a single dashboard, reliable across Ceará's 184 municipalities and simple enough for managers to make decisions without manual exports.",
   },
   items: [
     {
@@ -61,16 +62,11 @@ const challengesData = {
 };
 
 const kpisData: Array<{ text: Bilingual }> = [
-  { text: { pt: "184/184 municípios do Ceará com indicadores cadastrados", en: "184/184 Ceará municipalities with registered indicators" } },
-  { text: { pt: "500+ usuários ativos no sistema", en: "500+ active users in the system" } },
   { text: { pt: "18.403 demandas registradas no histórico do sistema, desde 2015", en: "18,403 demands recorded in the system's history, since 2015" } },
-  { text: { pt: "100+ demandas monitoradas por mês", en: "100+ demands tracked per month" } },
-  { text: { pt: "99,5% de uptime em produção", en: "99.5% uptime in production" } },
-  { text: { pt: "-25% no tempo de resposta a demandas após a virada para o painel de BI", en: "-25% in demand response time after switching to the BI dashboard" } },
-  { text: { pt: "Ambiente containerizado com Docker para builds reprodutíveis", en: "Containerized environment with Docker for reproducible builds" } },
+  { text: { pt: "500+ usuários ativos no sistema", en: "500+ active users in the system" } },
+  { text: { pt: "Consultas analíticas em SQL separadas da operação transacional", en: "Analytical SQL queries kept apart from transactional operation" } },
+  { text: { pt: "Ambiente containerizado com Docker, com builds reprodutíveis", en: "Containerized environment with Docker, with reproducible builds" } },
 ];
-
-const stackData = ["PHP", "Laravel", "PostgreSQL", "SQL", "Power BI", "Docker", "Git"];
 
 /* ═══════════════════════════════════════════
    DIAGRAMA DE ARQUITETURA (SVG inline, bilíngue)
@@ -79,7 +75,8 @@ const stackData = ["PHP", "Laravel", "PostgreSQL", "SQL", "Power BI", "Docker", 
 function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <svg viewBox="0 0 820 480" className="w-full h-auto" role="img" aria-label="Diagrama da arquitetura do SDA Indicadores">
+    <DiagramScroll>
+    <svg viewBox="0 0 820 480" className="w-full h-auto" role="img" aria-label={tr(lang, { pt: "Diagrama da arquitetura do IDA", en: "IDA architecture diagram" })}>
       <defs>
         <marker id="sdai-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" />
@@ -101,7 +98,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       {/* Fronteira do container Docker */}
       <rect x="200" y="74" width="604" height="330" rx="16" fill="none" stroke="rgba(139,92,246,0.35)" strokeDasharray="5 5" />
-      <text x="216" y="68" fontSize="9.5" fill="#a78bfa" letterSpacing="0.08em">AMBIENTE CONTAINERIZADO · DOCKER</text>
+      <text x="216" y="68" fontSize="9.5" fill="#a78bfa" letterSpacing="0.08em">{t({ pt: "AMBIENTE DOCKER", en: "DOCKER ENVIRONMENT" })}</text>
 
       {/* Cliente */}
       <rect x="8" y="180" width="152" height="64" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
@@ -177,7 +174,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       {/* Fluxo de dados — pills */}
       <text x="24" y="422" fontSize="8.5" fill="#71717a" letterSpacing="0.08em">
-        {t({ pt: "FLUXO DE DADOS — DA DEMANDA AO INDICADOR", en: "DATA FLOW — FROM DEMAND TO INDICATOR" })}
+        {t({ pt: "FLUXO DE DADOS: DA DEMANDA AO INDICADOR", en: "DATA FLOW: FROM DEMAND TO INDICATOR" })}
       </text>
       {[
         { x: 24, w: 158, label: t({ pt: "Demanda cadastrada", en: "Demand registered" }) },
@@ -194,6 +191,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         </g>
       ))}
     </svg>
+    </DiagramScroll>
   );
 }
 
@@ -209,15 +207,15 @@ function ShowcaseHero() {
       <div className="relative overflow-hidden border border-white/10">
         <ClickableImage
           src="/images/capa-id.png"
-          alt="Painel de Indicadores de Demandas e Ações (IDA) da SDA Ceará"
+          alt={{ pt: "Painel de Indicadores de Demandas e Ações (IDA) da SDA Ceará", en: "SDA Ceará's Demand and Action Indicators (IDA) dashboard" }}
           sizes="(max-width: 1024px) 100vw, 1024px"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
         <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-            {t({ pt: "SDA Indicadores · painel", en: "SDA Indicators · dashboard" })}
+            {t({ pt: "IDA · painel", en: "IDA · dashboard" })}
           </span>
         </div>
       </div>
@@ -232,7 +230,7 @@ function DesktopShot({
   aspectRatio = "3/2",
 }: {
   src: string;
-  alt: string;
+  alt: string | Bilingual;
   caption: Bilingual;
   aspectRatio?: string;
 }) {
@@ -242,7 +240,7 @@ function DesktopShot({
       <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-xl shadow-black/40">
         <ClickableImage src={src} alt={alt} sizes="(max-width: 1024px) 100vw, 700px" aspectRatio={aspectRatio} />
       </div>
-      <p className="mt-3 text-center text-xs text-zinc-500">{tr(lang, caption)}</p>
+      <p className="mt-3 text-center text-xs text-zinc-400">{tr(lang, caption)}</p>
     </div>
   );
 }
@@ -261,22 +259,22 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "O IDA (Indicadores de Demandas e Ações) é o sistema usado pela Secretaria do Desenvolvimento Agrário do Ceará (SDA CE) para registrar e acompanhar as demandas e ações estratégicas dos programas da secretaria — cisternas, benefícios, agricultores atendidos, entidades parceiras, entre outros indicadores — cruzando os dados por município, ano e tipo de ação em todos os 184 municípios do estado.",
-              en: "IDA (Demand and Action Indicators) is the system used by the State Agrarian Development Secretariat of Ceará (SDA CE) to register and track demands and strategic actions across the Secretariat's programs — cisterns, benefits, farmers served, partner entities, among other indicators — cross-referencing data by municipality, year and action type across all 184 municipalities of the state.",
+              pt: "O IDA (Indicadores de Demandas e Ações) é o sistema que a Secretaria do Desenvolvimento Agrário do Ceará (SDA) usa para registrar e acompanhar as demandas e ações estratégicas dos seus programas. Cisternas, benefícios, agricultores atendidos e entidades parceiras são alguns dos indicadores, cruzados por município, ano e tipo de ação nos 184 municípios do estado.",
+              en: "IDA (Demand and Action Indicators) is the system Ceará's State Agrarian Development Secretariat (SDA) uses to register and track the demands and strategic actions of its programs. Cisterns, benefits, farmers served and partner entities are some of the indicators, cross-referenced by municipality, year and action type across the state's 184 municipalities.",
             })}
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-start mt-6">
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-              <h4 className="text-sm font-semibold text-white mb-3">
+              <h3 className="text-sm font-semibold text-white mb-3">
                 {t({ pt: "Módulos do sistema", en: "System modules" })}
-              </h4>
+              </h3>
               <ul className="space-y-2">
                 {[
-                  { pt: "Cadastro — indicadores, entidades e metadados das ações da secretaria", en: "Registration — indicators, entities and metadata for the Secretariat's actions" },
-                  { pt: "Movimentação — lançamento e atualização da execução de cada ação", en: "Movement — logging and updating the execution of each action" },
-                  { pt: "Relatórios — extração analítica para prestação de contas", en: "Reports — analytical extraction for accountability" },
-                  { pt: "Administração — perfis de acesso e permissões dos usuários da secretaria", en: "Administration — access profiles and permissions for Secretariat users" },
+                  { pt: "Cadastro: indicadores, entidades e metadados das ações da secretaria", en: "Registration: indicators, entities and metadata for the Secretariat's actions" },
+                  { pt: "Movimentação: lançamento e atualização da execução de cada ação", en: "Movement: logging and updating the execution of each action" },
+                  { pt: "Relatórios: extração analítica para prestação de contas", en: "Reports: analytical extraction for accountability" },
+                  { pt: "Administração: perfis de acesso e permissões dos usuários da secretaria", en: "Administration: access profiles and permissions for Secretariat users" },
                 ].map((item) => (
                   <li key={item.pt} className="flex items-start gap-3 text-sm text-zinc-300">
                     <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
@@ -288,7 +286,7 @@ function useSectionsData(lang: "pt" | "en") {
 
             <DesktopShot
               src="/images/sda-id-estudo-caso-2.png"
-              alt="Grade de consulta de beneficiários no módulo Cadastro"
+              alt={{ pt: "Grade de consulta de beneficiários no módulo Cadastro", en: "Beneficiary lookup grid in the Registration module" }}
               caption={{ pt: "Módulo Cadastro: consulta de beneficiários com busca, ordenação e colunas configuráveis", en: "Registration module: beneficiary lookup with search, sorting and configurable columns" }}
             />
           </div>
@@ -296,14 +294,14 @@ function useSectionsData(lang: "pt" | "en") {
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 items-center">
             <DesktopShot
               src="/images/sda-id-estudo-caso-3.png"
-              alt="Consulta de demandas no módulo Movimentação, com 18.403 registros"
-              caption={{ pt: "Módulo Movimentação: consulta de demandas — 18.403 registros no histórico do sistema", en: "Movement module: demand lookup — 18,403 records in the system's history" }}
+              alt={{ pt: "Consulta de demandas no módulo Movimentação, com 18.403 registros", en: "Demand lookup in the Movement module, with 18,403 records" }}
+              caption={{ pt: "Módulo Movimentação: consulta de demandas, com 18.403 registros no histórico", en: "Movement module: demand lookup, with 18,403 records in the history" }}
             />
             <div>
               <p>
                 {t({
-                  pt: "A grade de \"Minhas Demandas\", no módulo Movimentação, dá a real dimensão do volume de dados do IDA: mais de 18 mil demandas registradas desde 2015, cada uma com número, ano, município, indicador e unidade associados, filtráveis e pesquisáveis em tempo real.",
-                  en: "The \"My Demands\" grid, in the Movement module, gives a sense of IDA's real data volume: over 18,000 demands recorded since 2015, each with a number, year, municipality, indicator and unit, filterable and searchable in real time.",
+                  pt: "A tela \"Minhas Demandas\", no módulo Movimentação, mostra o volume de dados do IDA: mais de 18 mil demandas registradas desde 2015, cada uma com número, ano, município, indicador e unidade, com filtro e busca.",
+                  en: "The \"My Demands\" screen, in the Movement module, shows IDA's data volume: over 18,000 demands recorded since 2015, each with a number, year, municipality, indicator and unit, with filtering and search.",
                 })}
               </p>
             </div>
@@ -312,14 +310,14 @@ function useSectionsData(lang: "pt" | "en") {
           <div className="mt-8">
             <p>
               {t({
-                pt: "Cada demanda dessas nasce de um formulário estruturado de acompanhamento de ações, com dados do responsável (CPF/CNPJ), do solicitado e do projeto vinculado, e uma seção de dados gerais que exige geolocalização completa — UF, município, distrito, bairro/localidade, latitude, longitude e imagem — além da classificação por tipo de indicador, indicador específico, unidade de medida e público-alvo. É esse nível de granularidade na entrada de dados que sustenta os cruzamentos e agregações exibidos depois no Power BI.",
-                en: "Each of these demands starts from a structured action-tracking form, with data about the responsible party (CPF/CNPJ), the request and its linked project, plus a general data section that requires full geolocation — state, municipality, district, neighborhood/locality, latitude, longitude and an image — along with classification by indicator type, specific indicator, unit of measure and target audience. It's this level of granularity at data entry that backs the cross-references and aggregations later shown in Power BI.",
+                pt: "Cada demanda nasce de um formulário de acompanhamento de ações, com dados do responsável (CPF/CNPJ), do solicitado e do projeto vinculado. A seção de dados gerais pede a localização completa (UF, município, distrito, bairro ou localidade, latitude, longitude e imagem) e a classificação por tipo de indicador, indicador específico, unidade de medida e público-alvo. Esse detalhe na entrada de dados é o que permite os cruzamentos exibidos depois no Power BI.",
+                en: "Each demand starts from an action-tracking form, with data about the responsible party (CPF/CNPJ), the request and its linked project. The general data section asks for the full location (state, municipality, district, neighborhood or locality, latitude, longitude and an image) and the classification by indicator type, specific indicator, unit of measure and target audience. That detail at data entry is what makes the cross-references later shown in Power BI possible.",
               })}
             </p>
             <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-4 sm:p-6">
               <DesktopShot
                 src="/images/sda-id-estudo-caso-4.png"
-                alt="Formulário de acompanhamento de ações, com dados do responsável, geolocalização e classificação do indicador"
+                alt={{ pt: "Formulário de acompanhamento de ações, com dados do responsável, geolocalização e classificação do indicador", en: "Action-tracking form, with responsible party data, geolocation and indicator classification" }}
                 caption={{ pt: "Módulo Movimentação: formulário de acompanhamento de ações, com geolocalização e classificação do indicador", en: "Movement module: action-tracking form, with geolocation and indicator classification" }}
               />
             </div>
@@ -333,8 +331,8 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "Todo o sistema — cadastro, movimentação, relatórios e administração — foi desenvolvido do zero em Laravel, com PostgreSQL como fonte de verdade dos dados. O Power BI entra em um ponto específico e deliberado do fluxo: depois que os dados são tratados e analisados via consultas SQL sobre o banco, um relatório Power BI é publicado e embutido diretamente na home do sistema, funcionando como a camada de visualização executiva sobre os dados já processados pela aplicação.",
-              en: "The entire system — registration, movement, reports and administration — was built from scratch in Laravel, with PostgreSQL as the source of truth. Power BI comes in at one specific, deliberate point in the flow: once the data is treated and analyzed through SQL queries against the database, a Power BI report is published and embedded directly on the system's home screen, acting as the executive visualization layer on top of data already processed by the application.",
+              pt: "Cadastro, movimentação, relatórios e administração foram desenvolvidos do zero em Laravel, com PostgreSQL como fonte de verdade. O Power BI entra no fim do fluxo: depois que os dados são tratados por consultas SQL no banco, o relatório é publicado e embutido na tela inicial do sistema, como visualização executiva do que a aplicação já processou.",
+              en: "Registration, movement, reports and administration were built from scratch in Laravel, with PostgreSQL as the source of truth. Power BI comes in at the end of the flow: once the data is processed by SQL queries in the database, the report is published and embedded on the system's home screen, as an executive view of what the application has already processed.",
             })}
           </p>
 
@@ -354,7 +352,7 @@ function useSectionsData(lang: "pt" | "en") {
               },
             ].map((card) => (
               <div key={card.title.pt} className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5">
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -363,20 +361,20 @@ function useSectionsData(lang: "pt" | "en") {
           <div className="mt-8">
             <p>
               {t({
-                pt: "Além da visão consolidada na home, o próprio relatório Power BI abre uma série histórica completa: cada indicador tem sua própria evolução ano a ano, de 2015 a 2023, permitindo comparar tendências entre programas e identificar quedas ou picos de execução ao longo do tempo sem sair do sistema.",
-                en: "Beyond the consolidated home view, the Power BI report itself opens a full historical series: each indicator has its own year-by-year evolution, from 2015 to 2023, making it possible to compare trends between programs and spot drops or spikes in execution over time without leaving the system.",
+                pt: "Além da visão consolidada na tela inicial, o relatório abre uma série histórica: cada indicador tem sua evolução ano a ano, de 2015 a 2023. Assim dá para comparar programas e identificar quedas ou picos de execução sem sair do sistema.",
+                en: "Beyond the consolidated view on the home screen, the report opens a historical series: each indicator has its year-by-year evolution, from 2015 to 2023. That makes it possible to compare programs and spot drops or spikes in execution without leaving the system.",
               })}
             </p>
             <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-4 sm:p-6">
               <DesktopShot
                 src="/images/sda-id-estudo-caso-1.png"
-                alt="Série histórica de indicadores por ano, de 2015 a 2023, no relatório Power BI"
+                alt={{ pt: "Série histórica de indicadores por ano, de 2015 a 2023, no relatório Power BI", en: "Historical series of indicators by year, from 2015 to 2023, in the Power BI report" }}
                 caption={{ pt: "Relatório Power BI embutido na home: comparativo de indicadores por ano (2015–2023), lado a lado", en: "Power BI report embedded on the home screen: side-by-side indicator comparison by year (2015–2023)" }}
               />
             </div>
           </div>
 
-          <p className="mt-6 text-xs text-zinc-500 italic">
+          <p className="mt-6 text-xs text-zinc-400 italic">
             {t({
               pt: "Alguns valores exibidos nas imagens deste estudo de caso foram ocultados por confidencialidade dos dados da secretaria.",
               en: "Some figures shown in this case study's images were hidden due to the confidentiality of the Secretariat's data.",
@@ -386,7 +384,7 @@ function useSectionsData(lang: "pt" | "en") {
       ),
     },
     {
-      title: { pt: "Arquitetura e Stack", en: "Architecture and Stack" },
+      title: { pt: "Arquitetura e Infraestrutura", en: "Architecture and Infrastructure" },
       children: (
         <>
           <p>
@@ -403,28 +401,28 @@ function useSectionsData(lang: "pt" | "en") {
                 desc: { pt: "As regras de cadastro, movimentação e agregação de demandas e ações vivem no backend Laravel, isoladas da camada de visualização.", en: "The rules for registering, tracking and aggregating demands and actions live in the Laravel backend, isolated from the visualization layer." },
               },
               {
-                title: { pt: "Transacional × analítico", en: "Transactional vs analytical" },
+                title: { pt: "Transacional e analítico separados", en: "Transactional and analytical kept apart" },
                 desc: { pt: "As consultas SQL de tratamento e agregação são separadas das regras transacionais, para que a análise não pese na operação diária.", en: "The SQL treatment and aggregation queries are separated from transactional rules, so analysis doesn't weigh on daily operation." },
               },
               {
                 title: { pt: "Power BI como visualização", en: "Power BI as visualization" },
-                desc: { pt: "O Power BI consome os dados já tratados e entrega os dashboards executivos — a camada de apresentação não recalcula regra de negócio.", en: "Power BI consumes the already-treated data and delivers the executive dashboards — the presentation layer doesn't recompute business rules." },
+                desc: { pt: "O Power BI consome os dados já tratados e entrega os painéis executivos. A camada de apresentação não recalcula regra de negócio.", en: "Power BI consumes the processed data and delivers the executive dashboards. The presentation layer doesn't recompute business rules." },
               },
               {
                 title: { pt: "Indicadores em tempo real", en: "Real-time indicators" },
-                desc: { pt: "Cada movimentação de uma demanda reflete no indicador correspondente, dando à secretaria acompanhamento sem espera por consolidação manual.", en: "Every update to a demand reflects in the corresponding indicator, giving the Secretariat tracking without waiting for manual consolidation." },
+                desc: { pt: "Cada movimentação de uma demanda reflete no indicador correspondente, e a secretaria acompanha sem esperar consolidação manual.", en: "Every update to a demand reflects in the corresponding indicator, so the Secretariat can follow along without waiting for manual consolidation." },
               },
               {
                 title: { pt: "Modelo relacional consistente", en: "Consistent relational model" },
-                desc: { pt: "PostgreSQL modela demandas, ações estratégicas e movimentações com integridade referencial, base confiável para a agregação.", en: "PostgreSQL models demands, strategic actions and movements with referential integrity, a reliable base for aggregation." },
+                desc: { pt: "O PostgreSQL modela demandas, ações estratégicas e movimentações com integridade referencial, uma base confiável para a agregação.", en: "PostgreSQL models demands, strategic actions and movements with referential integrity, a reliable base for aggregation." },
               },
               {
                 title: { pt: "Ambientes padronizados", en: "Standardized environments" },
-                desc: { pt: "Docker isolando dev e produção, versionado via Git — o mesmo padrão de infraestrutura dos demais sistemas da SDA.", en: "Docker isolating dev and production, version-controlled via Git — the same infrastructure pattern as SDA's other systems." },
+                desc: { pt: "O Docker isola desenvolvimento e produção, com versionamento em Git, no mesmo padrão de infraestrutura dos demais sistemas da SDA.", en: "Docker isolates development and production, with version control in Git, following the same infrastructure pattern as SDA's other systems." },
               },
             ].map((card) => (
               <div key={card.title.pt} className="group rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300">
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -432,7 +430,7 @@ function useSectionsData(lang: "pt" | "en") {
 
           <div className="mt-8 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6 overflow-x-auto">
             <ArchitectureDiagram lang={lang} />
-            <p className="mt-4 text-center text-xs text-zinc-500">
+            <p className="mt-4 text-center text-xs text-zinc-400">
               {t({
                 pt: "Arquitetura em alto nível: backend Laravel sobre PostgreSQL, com uma camada analítica em SQL que trata e agrega os dados e alimenta os painéis do Power BI, tudo containerizado.",
                 en: "High-level architecture: a Laravel backend over PostgreSQL, with a SQL analytics layer that treats and aggregates the data and feeds the Power BI dashboards, all containerized.",
@@ -447,7 +445,7 @@ function useSectionsData(lang: "pt" | "en") {
                   A separação entre <span className="font-semibold text-violet-50">operação transacional</span> e{" "}
                   <span className="font-semibold text-violet-50">camada analítica</span> é o que permite ao painel
                   responder em tempo real sem travar o cadastro: as regras ficam no Laravel, a agregação pesada vai para
-                  o SQL e o Power BI só apresenta — uma decisão que sustenta a redução de{" "}
+                  o SQL e o Power BI só apresenta. Essa decisão sustenta a redução de{" "}
                   <span className="font-semibold text-violet-50">25% no tempo de resposta a demandas</span>.
                 </>
               ) : (
@@ -455,7 +453,7 @@ function useSectionsData(lang: "pt" | "en") {
                   The split between <span className="font-semibold text-violet-50">transactional operation</span> and{" "}
                   <span className="font-semibold text-violet-50">analytical layer</span> is what lets the dashboard
                   respond in real time without stalling data entry: rules stay in Laravel, heavy aggregation goes to
-                  SQL and Power BI only presents — a decision that underpins the{" "}
+                  SQL and Power BI only presents. That decision underpins the{" "}
                   <span className="font-semibold text-violet-50">25% reduction in demand response time</span>.
                 </>
               )}
@@ -466,20 +464,21 @@ function useSectionsData(lang: "pt" | "en") {
     },
     {
       title: { pt: "Impacto do Projeto", en: "Project Impact" },
+      kind: "impact" as const,
       children: (
         <>
           <p>
             {t({
-              pt: "O IDA hoje cobre os 184 municípios do Ceará e sustenta um histórico de 18.403 demandas registradas desde 2015, monitorando mais de 100 novas demandas por mês com 99,5% de uptime. A centralização dos indicadores em um único painel reduziu em cerca de 25% o tempo de resposta a demandas, ao substituir o cruzamento manual de planilhas por consultas diretas no sistema.",
-              en: "IDA now covers all 184 municipalities of Ceará and sustains a history of 18,403 demands recorded since 2015, tracking over 100 new demands per month with 99.5% uptime. Centralizing indicators into a single dashboard cut demand response time by around 25%, replacing manual spreadsheet cross-referencing with direct queries in the system.",
+              pt: "O IDA cobre os 184 municípios do Ceará e guarda um histórico de 18.403 demandas registradas desde 2015. Monitora mais de 130 demandas por mês, com 99,5% de uptime. Reunir os indicadores em um único painel reduziu em cerca de 25% o tempo de resposta a demandas, porque o cruzamento manual de planilhas deu lugar a consultas diretas no sistema.",
+              en: "IDA covers Ceará's 184 municipalities and keeps a history of 18,403 demands recorded since 2015. It tracks over 130 demands per month, with 99.5% uptime. Bringing the indicators into a single dashboard cut demand response time by around 25%, because manual spreadsheet cross-referencing gave way to direct queries in the system.",
             })}
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "Poucos sistemas dão a um desenvolvedor a chance de trabalhar com dados públicos que cobrem um estado inteiro. Construir o IDA enquanto eu estava na Secretaria do Desenvolvimento Agrário do Ceará significou lidar com uma base de dados genuinamente valiosa para a gestão pública — geolocalizada, histórica e abrangendo os 184 municípios cearenses.",
-                en: "Few systems give a developer the chance to work with public data covering an entire state. Building IDA while I was at the State Agrarian Development Secretariat of Ceará meant working with a dataset that's genuinely valuable for public administration — geolocated, historical, and spanning all 184 municipalities of Ceará.",
+                pt: "Construí o IDA enquanto atuei na Secretaria do Desenvolvimento Agrário do Ceará. Foi uma oportunidade de trabalhar com dados públicos de um estado inteiro: geolocalizados, históricos e com uso direto na gestão.",
+                en: "I built IDA while working at Ceará's State Agrarian Development Secretariat. It was a chance to work with public data covering an entire state: geolocated, historical and used directly in administration.",
               })}
             </p>
           </div>
@@ -511,14 +510,10 @@ export default function SdaIndicadoresCasePage() {
         {/* ── CONTEÚDO ── */}
         <CaseContent
           summary={summaryData}
-          intro={{
-            pt: "O IDA é o painel de Business Intelligence que a Secretaria do Desenvolvimento Agrário do Ceará usa para cadastrar, cruzar e visualizar indicadores de demandas e ações estratégicas nos 184 municípios do estado, substituindo planilhas dispersas por uma leitura única e em tempo real.",
-            en: "IDA is the Business Intelligence dashboard the State Agrarian Development Secretariat of Ceará uses to register, cross-reference and visualize demand and strategic action indicators across the state's 184 municipalities, replacing scattered spreadsheets with a single, real-time view.",
-          }}
           sections={sectionsData}
           challenges={challengesData}
           kpis={kpisData}
-          stack={stackData}
+          stack={facts.stack}
         />
 
         {/* ── CTA ── */}

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SpinnerRing from "@/components/SpinnerRing";
+import BrandLoader from "@/components/BrandLoader";
 
 /**
- * Pré-loader de página cheia: apenas o anel de loading unificado,
- * sobre um fundo escuro. Some quando a página termina de carregar
+ * Pré-loader de página cheia: anel de loading unificado com o
+ * símbolo da marca no centro, sobre um fundo escuro. Some quando a página termina de carregar
  * (com teto curto para não atrasar o conteúdo/LCP). Respeita
  * prefers-reduced-motion.
  */
@@ -68,7 +68,7 @@ export default function Preloader() {
       }`}
       style={{ backgroundColor: "#08080b" }}
     >
-      <SpinnerRing size="lg" />
+      <BrandLoader size="lg" />
     </div>
   );
 }

@@ -5,14 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { track } from "@vercel/analytics";
 import LanguageSwitch from "@/components/LanguageSwitch";
 import SearchBox from "@/components/SearchBox";
-import MagneticButton from "@/components/MagneticButton";
-import { useLanguage, tr, LANG_FLAG, type Bilingual } from "@/lib/language-context";
-import { getCvUrl, CV_URL_PT, CV_URL_EN } from "@/lib/constants";
-
-const isCvUrl = (href: string) => href === CV_URL_PT || href === CV_URL_EN;
+import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
+import { localizedHref } from "@/lib/localized-href";
 
 export type SearchEntry = { label: string; href: string; group: Bilingual };
 
@@ -25,53 +21,67 @@ export const DEFAULT_NAV_LINKS = [
   { href: "/#about", label: { pt: "Contato", en: "Contact" } },
 ];
 
-function trackCtaClick(href: string) {
-  if (isCvUrl(href)) track("cv_download", { href });
-}
-
-// "/" and "/#..." are the only routes that exist in both locales today:
-// on /en, point them at the SSR'd English home page instead of the
-// Portuguese one. Other links (e.g. /cv) aren't localized yet.
-function withLocale(href: string, isEn: boolean) {
-  if (!isEn) return href;
-  if (href === "/") return "/en";
-  if (href.startsWith("/#")) return `/en${href}`;
-  return href;
-}
-
 function goTo(href: string) {
-  if (href.startsWith("/#") && window.location.pathname === "/") {
-    document.querySelector(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
-  } else {
-    window.location.href = href;
-  }
+  const [path, id] = href.split("#");
+  const samePage = (path.replace(/\/$/, "") || "/") === window.location.pathname;
+  const target = id && samePage ? document.getElementById(id) : null;
+  if (target) target.scrollIntoView();
+  else window.location.href = href;
 }
 
-const DEFAULT_CTA_LABEL: Bilingual = { pt: "Baixar CV", en: "Download CV" };
+// Home sections in page order, each with the menu link it belongs to (null: no link of its own).
+const HOME_SECTIONS: Array<{ id: string; navHref: string | null }> = [
+  { id: "intro", navHref: "/#intro" },
+  { id: "skills-tools", navHref: "/#intro" },
+  { id: "projects", navHref: "/#projects" },
+  { id: "experience", navHref: null },
+  { id: "testimonials", navHref: null },
+  { id: "about", navHref: "/#about" },
+];
+
+/** Menu link of the home section being read, so the highlight follows the scroll. */
+function useActiveHomeLink(enabled: boolean) {
+  const [activeHref, setActiveHref] = useState<string | null>("/");
+
+  useEffect(() => {
+    if (!enabled) return;
+    const update = () => {
+      const readingLine = window.innerHeight * 0.4;
+      const atBottom =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current: string | null = "/";
+      for (const { id, navHref } of HOME_SECTIONS) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && (atBottom || top <= readingLine)) current = navHref;
+      }
+      setActiveHref(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [enabled]);
+
+  return enabled ? activeHref : null;
+}
 
 export default function SiteHeader({
   navLinks = DEFAULT_NAV_LINKS,
   searchIndex = [],
-  cta,
-  secondaryCta,
-  ctaBadge,
 }: {
   navLinks?: Array<{ href: string; label: Bilingual }>;
   searchIndex?: SearchEntry[];
-  // cta={null} esconde o botão do header nesta página; omitir cai no padrão (Baixar CV).
-  cta?: { label: Bilingual; href: string } | null;
-  secondaryCta?: { label: Bilingual; href: string };
-  ctaBadge?: Bilingual;
 }) {
   const { lang, setLang } = useLanguage();
   const t = (v: Bilingual) => tr(lang, v);
   const pathname = usePathname();
   const isEn = pathname === "/en" || (pathname?.startsWith("/en/") ?? false);
-  const effectiveCta = cta === null ? null : cta ?? { label: DEFAULT_CTA_LABEL, href: getCvUrl(lang) };
-  const ctaIsExternal = effectiveCta?.href.startsWith("http") ?? false;
-  const secondaryIsExternal = secondaryCta?.href.startsWith("http") ?? false;
-  const ctaFlag = effectiveCta && isCvUrl(effectiveCta.href) ? LANG_FLAG[lang] : null;
-  const secondaryCtaFlag = secondaryCta && isCvUrl(secondaryCta.href) ? LANG_FLAG[lang] : null;
+
+  const activeHomeLink = useActiveHomeLink(pathname === "/" || pathname === "/en");
 
   // "Início" sempre presente e sempre leva à home; evita duplicar caso já venha nos navLinks.
   const desktopNavLinks = navLinks.some((l) => l.href === "/")
@@ -115,7 +125,7 @@ export default function SiteHeader({
   const handleSearchSelect = (href: string) => {
     setSearchOpen(false);
     setSearchQuery("");
-    goTo(href);
+    goTo(localizedHref(href, isEn));
   };
 
   return (
@@ -126,30 +136,29 @@ export default function SiteHeader({
           : "border-white/5 bg-black/80"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
         <div className="flex items-center justify-between py-3 md:py-0 md:h-16">
-          <Link href={withLocale("/", isEn)} className="flex items-center gap-2 sm:gap-3 py-2 sm:py-0">
+          <Link href={localizedHref("/", isEn)} className="flex items-center gap-2 sm:gap-3 py-2 sm:py-0">
             <Image
-              src="/images/FCO.png"
-              alt="FCOPTS — Francisco Pontes"
-              width={2500}
-              height={544}
+              src="/images/logo-fcopontes.png"
+              alt="fcopontes"
+              width={1200}
+              height={210}
               priority
               className="h-6 sm:h-10 w-auto"
             />
           </Link>
 
           {/* Navegação inline — apenas desktop; telas menores usam o hamburger. */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1 ml-auto mr-4">
             {desktopNavLinks.map((link) => {
-              const href = withLocale(link.href, isEn);
-              const active =
-                link.href === "/" ? pathname === "/" || pathname === "/en" : pathname === href;
+              const href = localizedHref(link.href, isEn);
+              const active = activeHomeLink === link.href;
               return (
                 <Link
                   key={link.href}
                   href={href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={active ? (link.href === "/" ? "page" : "location") : undefined}
                   className={`group relative rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     active ? "text-white" : "text-zinc-400 hover:text-white"
                   }`}
@@ -166,37 +175,6 @@ export default function SiteHeader({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            {secondaryCta && (
-              <a
-                href={secondaryCta.href}
-                {...(secondaryIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                onClick={() => trackCtaClick(secondaryCta.href)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-violet-400/40 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20 hover:border-violet-400/60 hover:text-white transition-colors text-sm"
-              >
-                {t(secondaryCta.label)}
-                {secondaryCtaFlag && (
-                  <span className="text-[0.85em] leading-none">{secondaryCtaFlag}</span>
-                )}
-              </a>
-            )}
-            {effectiveCta && (
-            <MagneticButton strength={0.3} className="hidden sm:inline-flex">
-              <a
-                href={effectiveCta.href}
-                {...(ctaIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                onClick={() => trackCtaClick(effectiveCta.href)}
-                className="relative inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap px-2.5 py-1.5 sm:px-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-700/20 text-xs sm:text-sm"
-              >
-                {t(effectiveCta.label)}
-                {ctaFlag && <span className="text-[0.85em] leading-none">{ctaFlag}</span>}
-                {ctaBadge && (
-                  <span className="absolute -right-2 -top-1.5 rotate-12 rounded-full bg-amber-400 px-1 py-px text-[8px] font-bold uppercase leading-none tracking-wide text-zinc-950 shadow-sm shadow-black/30">
-                    {t(ctaBadge)}
-                  </span>
-                )}
-              </a>
-            </MagneticButton>
-            )}
             <div className="hidden sm:flex items-center gap-2.5">
               <LanguageSwitch lang={lang} setLang={setLang} compact />
             </div>
@@ -210,7 +188,7 @@ export default function SiteHeader({
               aria-expanded={navOpen}
               aria-controls="site-nav-menu"
             >
-              <span className="sr-only">{t({ pt: "Abrir menu", en: "Open menu" })}</span>
+              <span className="sr-only">{navOpen ? t({ pt: "Fechar menu", en: "Close menu" }) : t({ pt: "Abrir menu", en: "Open menu" })}</span>
               {navOpen ? <X className="h-5 w-5 text-zinc-200" /> : <Menu className="h-5 w-5 text-zinc-200" />}
             </button>
           </div>
@@ -219,11 +197,11 @@ export default function SiteHeader({
 
       <div
         id="site-nav-menu"
-        className={`overflow-y-auto overflow-x-hidden border-t border-white/5 bg-[#131316] backdrop-blur-xl transition-[max-height,opacity] duration-300 ease-out ${
-          navOpen ? "max-h-[85vh] opacity-100" : "max-h-0 opacity-0 border-t-0"
+        className={`overflow-y-auto overflow-x-hidden border-t border-white/5 bg-[#131316] backdrop-blur-xl transition-[max-height,opacity,visibility] duration-300 ease-out ${
+          navOpen ? "max-h-[85vh] opacity-100" : "invisible max-h-0 opacity-0 border-t-0"
         }`}
       >
-        <nav className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <nav className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl py-5 sm:py-6">
           <div className="mb-3">
             <SearchBox
               searchOpen={searchOpen}
@@ -239,8 +217,8 @@ export default function SiteHeader({
           </div>
           <ul className="grid sm:grid-cols-2 sm:gap-x-10 divide-y divide-white/5 sm:divide-y-0">
             {navLinks.map((link, i) => {
-              const href = withLocale(link.href, isEn);
-              const active = pathname === href;
+              const href = localizedHref(link.href, isEn);
+              const active = activeHomeLink === link.href;
               return (
                 <li key={link.href} className="sm:border-b sm:border-white/5">
                   <Link
@@ -250,7 +228,7 @@ export default function SiteHeader({
                       active ? "bg-white/[0.06]" : "hover:bg-white/[0.06]"
                     }`}
                   >
-                    <span className="font-mono text-[11px] tabular-nums text-violet-400 transition-colors group-hover:text-violet-300">
+                    <span className="font-mono text-xs tabular-nums text-violet-400 transition-colors group-hover:text-violet-300">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="flex-1 text-lg sm:text-xl font-medium tracking-tight text-white">
@@ -262,26 +240,6 @@ export default function SiteHeader({
               );
             })}
           </ul>
-
-          {effectiveCta && (
-          <a
-            href={effectiveCta.href}
-            {...(ctaIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            onClick={() => {
-              trackCtaClick(effectiveCta.href);
-              setNavOpen(false);
-            }}
-            className="relative sm:hidden mt-4 flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 px-4 py-3 text-sm text-white"
-          >
-            {t(effectiveCta.label)}
-            {ctaFlag && <span className="text-[0.85em] leading-none">{ctaFlag}</span>}
-            {ctaBadge && (
-              <span className="absolute -right-2 -top-1.5 rotate-12 rounded-full bg-amber-400 px-1 py-px text-[8px] font-bold uppercase leading-none tracking-wide text-zinc-950 shadow-sm shadow-black/30">
-                {t(ctaBadge)}
-              </span>
-            )}
-          </a>
-          )}
         </nav>
       </div>
     </header>

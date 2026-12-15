@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/images/sistema-escolar-policia-redesign-hero.png"
         datePublished="2026-07-22"
-        dateModified="2026-07-22"
+        dateModified="2026-12-15"
       />
       {children}
     </>

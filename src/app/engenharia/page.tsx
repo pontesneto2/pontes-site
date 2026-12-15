@@ -6,12 +6,27 @@ import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
-const STACK = [
-  { group: "Framework", items: ["Next.js 15 (App Router, Turbopack)", "React 18", "TypeScript"] },
-  { group: "UI", items: ["Tailwind CSS", "Framer Motion", "Lucide Icons"] },
-  { group: "Dados & Backend", items: ["Neon Postgres (serverless)", "Resend (e-mail transacional)", "@react-pdf/renderer (propostas em PDF)"] },
-  { group: "Testes & Qualidade", items: ["Vitest (unit tests)", "ESLint", "tsc --noEmit"] },
-  { group: "Deploy", items: ["Vercel", "GitHub Actions (CI)"] },
+const same = (text: string): Bilingual => ({ pt: text, en: text });
+
+const STACK: Array<{ group: Bilingual; items: Bilingual[] }> = [
+  { group: same("Framework"), items: ["Next.js 15 (App Router, Turbopack)", "React 18", "TypeScript"].map(same) },
+  { group: same("UI"), items: ["Tailwind CSS", "Framer Motion", "Lucide Icons"].map(same) },
+  {
+    group: { pt: "Dados & Backend", en: "Data & Backend" },
+    items: [
+      same("Neon Postgres (serverless)"),
+      { pt: "Resend (e-mail transacional)", en: "Resend (transactional email)" },
+    ],
+  },
+  {
+    group: { pt: "Testes & Qualidade", en: "Testing & Quality" },
+    items: [
+      { pt: "Vitest (testes unitários)", en: "Vitest (unit tests)" },
+      same("ESLint"),
+      same("tsc --noEmit"),
+    ],
+  },
+  { group: same("Deploy"), items: ["Vercel", "GitHub Actions (CI)"].map(same) },
 ];
 
 const DECISIONS: Array<{ title: Bilingual; body: Bilingual }> = [
@@ -25,8 +40,8 @@ const DECISIONS: Array<{ title: Bilingual; body: Bilingual }> = [
   {
     title: { pt: "Anti-bot sem captcha", en: "Anti-bot without a captcha" },
     body: {
-      pt: "O formulário de contato e o gerador de proposta usam honeypot, time-trap e rate-limit durável (persistido no Neon) em vez de captcha. Menos atrito pra quem é humano, sem depender de terceiros.",
-      en: "The contact form and the proposal generator use a honeypot, a time trap, and durable rate-limiting (persisted in Neon) instead of a captcha. Less friction for humans, no third-party dependency.",
+      pt: "O formulário de contato usa honeypot, time-trap e rate-limit durável (persistido no Neon) em vez de captcha. Menos atrito pra quem é humano, sem depender de terceiros.",
+      en: "The contact form uses a honeypot, a time trap, and durable rate-limiting (persisted in Neon) instead of a captcha. Less friction for humans, no third-party dependency.",
     },
   },
   {
@@ -74,56 +89,56 @@ export default function EngenhariaPage() {
     <>
       <StandardSiteHeader />
       <main className="min-h-screen bg-[#0a0a0d] text-zinc-200">
-        <div className="mx-auto max-w-3xl px-4 xs:px-5 sm:px-6 py-14">
-          <h1 className="text-3xl font-bold text-white">{t({ pt: "Engenharia deste site", en: "Engineering behind this site" })}</h1>
+        <div className="mx-auto max-w-3xl px-6 xs:px-7 sm:px-8 py-14">
+          <h1 className="text-3xl sm:text-4xl font-bold text-white">{t({ pt: "Engenharia deste site", en: "Engineering behind this site" })}</h1>
           <p className="mt-3 text-zinc-400 leading-relaxed">
-            {t({
-              pt: "Este próprio portfólio é um case: stack, decisões e o placar de performance, medido ao vivo, não uma captura antiga.",
-              en: "This portfolio is itself a case study: stack, decisions, and a performance scoreboard measured live, not an old screenshot.",
-            })}
+            {scoreState === "error"
+              ? t({
+                  pt: "Este próprio portfólio é um case: a stack e as decisões técnicas por trás dele.",
+                  en: "This portfolio is itself a case study: the stack and the technical decisions behind it.",
+                })
+              : t({
+                  pt: "Este próprio portfólio é um case: stack, decisões e o placar de performance, medido ao vivo, não uma captura antiga.",
+                  en: "This portfolio is itself a case study: stack, decisions, and a performance scoreboard measured live, not an old screenshot.",
+                })}
           </p>
 
-          <section className="mt-10">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-violet-300 uppercase tracking-wider mb-4">
-              <Gauge className="h-4 w-4" />
-              {t({ pt: "Score ao vivo (PageSpeed Insights, mobile)", en: "Live score (PageSpeed Insights, mobile)" })}
-            </h2>
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-              {scoreState === "loading" && (
-                <p className="text-sm text-zinc-500">{t({ pt: "Medindo agora…", en: "Measuring now…" })}</p>
-              )}
-              {scoreState === "error" && (
-                <p className="text-sm text-zinc-500">
-                  {t({
-                    pt: "Não foi possível medir agora (limite de requisições da API pública do PageSpeed Insights). Tente recarregar em alguns minutos.",
-                    en: "Couldn't measure right now (rate limit on the public PageSpeed Insights API). Try reloading in a few minutes.",
-                  })}
-                </p>
-              )}
-              {scoreState === "ready" && score && (
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  {[
-                    { label: { pt: "Performance", en: "Performance" }, value: score.performance },
-                    { label: { pt: "Acessibilidade", en: "Accessibility" }, value: score.accessibility },
-                    { label: { pt: "SEO", en: "SEO" }, value: score.seo },
-                  ].map((row) => (
-                    <div key={row.label.pt}>
-                      <div
-                        className="text-3xl font-bold"
-                        style={{
-                          fontFamily: "var(--font-jetbrains-mono)",
-                          color: row.value === null ? "#71717a" : row.value >= 90 ? "#4ade80" : row.value >= 50 ? "#facc15" : "#f87171",
-                        }}
-                      >
-                        {row.value ?? "–"}
+          {/* Sem medição (limite da API), a seção some em vez de mostrar erro. */}
+          {scoreState !== "error" && (
+            <section className="mt-10">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-violet-300 uppercase tracking-wider mb-4">
+                <Gauge className="h-4 w-4" />
+                {t({ pt: "Score ao vivo (PageSpeed Insights, mobile)", en: "Live score (PageSpeed Insights, mobile)" })}
+              </h2>
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
+                {scoreState === "loading" && (
+                  <p className="text-sm text-zinc-400">{t({ pt: "Medindo agora…", en: "Measuring now…" })}</p>
+                )}
+                {scoreState === "ready" && score && (
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    {[
+                      { label: { pt: "Performance", en: "Performance" }, value: score.performance },
+                      { label: { pt: "Acessibilidade", en: "Accessibility" }, value: score.accessibility },
+                      { label: { pt: "SEO", en: "SEO" }, value: score.seo },
+                    ].map((row) => (
+                      <div key={row.label.pt}>
+                        <div
+                          className="text-3xl font-bold"
+                          style={{
+                            fontFamily: "var(--font-jetbrains-mono)",
+                            color: row.value === null ? "#71717a" : row.value >= 90 ? "#4ade80" : row.value >= 50 ? "#facc15" : "#f87171",
+                          }}
+                        >
+                          {row.value ?? "–"}
+                        </div>
+                        <div className="mt-1 text-[13px] text-zinc-400">{t(row.label)}</div>
                       </div>
-                      <div className="mt-1 text-[13px] text-zinc-500">{t(row.label)}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           <section className="mt-10">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-violet-300 uppercase tracking-wider mb-4">
@@ -132,12 +147,12 @@ export default function EngenhariaPage() {
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {STACK.map((group) => (
-                <div key={group.group} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                  <h3 className="text-xs font-semibold text-zinc-400 mb-2">{group.group}</h3>
+                <div key={group.group.pt} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:last:col-span-2">
+                  <h3 className="text-xs font-semibold text-zinc-400 mb-2">{t(group.group)}</h3>
                   <ul className="space-y-1">
                     {group.items.map((item) => (
-                      <li key={item} className="text-sm text-zinc-300">
-                        {item}
+                      <li key={item.pt} className="text-sm text-zinc-300">
+                        {t(item)}
                       </li>
                     ))}
                   </ul>

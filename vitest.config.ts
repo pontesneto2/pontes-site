@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-// Testes unitários da lógica de negócio (src/lib/proposta/*). Ambiente node: são
+// Testes unitários da lógica de negócio (src/lib/*). Ambiente node: são
 // funções puras / server-side, sem DOM. resolve.tsconfigPaths resolve o alias "@/...".
 export default defineConfig({
   resolve: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CaseJsonLd from "@/components/case/CaseJsonLd";
 
 const title = "Case Study: Ucopiloto";
 const description =
@@ -40,5 +41,18 @@ export const metadata: Metadata = {
 };
 
 export default function EnCaseLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <CaseJsonLd
+        slug="ucopiloto"
+        headline={title}
+        description={description}
+        image="/images/estudo-de-caso-ucopiloto.png"
+        datePublished="2026-07-09"
+        dateModified="2026-12-15"
+        lang="en"
+      />
+      {children}
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Briefcase, ChevronDown, MapPin } from "lucide-react";
 import { EXPERIENCE } from "@/lib/experience-data";
@@ -15,17 +15,25 @@ export default function ExperienceTimeline() {
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   const hasMore = visibleCount < EXPERIENCE.length;
 
+  const collapse = () => {
+    setVisibleCount(1);
+    setOpenIndex(0);
+    // The list shrinks a lot: bring the section back into view once it has re-rendered.
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView({ block: "start" }));
+  };
+
   return (
-    <div className="relative mx-auto max-w-3xl md:max-w-4xl lg:max-w-5xl">
+    <div ref={rootRef} className="relative scroll-mt-60">
       <div className="absolute left-[9px] top-4 bottom-4 w-px bg-gradient-to-b from-violet-400/50 via-violet-400/15 to-transparent" />
 
       <div className="space-y-4">
         {EXPERIENCE.map((exp, index) => {
           const isLatest = index === 0;
           const isOpen = openIndex === index;
-          const hasExtras = Boolean(exp.remote || exp.onsite || exp.hybrid || exp.languages || exp.contractType);
 
           return (
             <motion.div
@@ -61,56 +69,56 @@ export default function ExperienceTimeline() {
                   className="w-full px-4 py-3.5 sm:px-5 text-left sm:flex sm:items-center sm:gap-3"
                   aria-expanded={isOpen}
                 >
-                  {/* Mobile: tags on top, company/role/location below to avoid truncating the role */}
-                  <span className="flex items-center justify-between gap-2 sm:hidden">
-                    <span className="font-semibold text-sm text-white truncate">{exp.company}</span>
-                    <span className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] tracking-wide text-zinc-400 bg-white/[0.03] px-1.5 py-0.5 rounded-full border border-white/[0.06] font-medium whitespace-nowrap">
-                        {typeof exp.period === "string" ? exp.period : t(exp.period)}
-                      </span>
-                      {isLatest ? (
-                        <span className="hidden xs:inline text-[10px] tracking-wide text-violet-300/70 bg-violet-500/[0.06] px-1.5 py-0.5 rounded-full border border-violet-500/10 font-medium whitespace-nowrap">
-                          {t({ pt: "Mais recente", en: "Most recent" })}
-                        </span>
-                      ) : null}
+                  {/* Mobile: one piece of information per line, so nothing has to be truncated */}
+                  <span className="block sm:hidden">
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="text-base font-semibold leading-snug text-white">{exp.company}</span>
                       <ChevronDown
-                        className={`h-4 w-4 text-violet-400 transition-transform duration-300 shrink-0 ${
+                        className={`mt-0.5 h-5 w-5 text-violet-400 transition-transform duration-300 shrink-0 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
                     </span>
-                  </span>
-                  <span className="mt-1.5 sm:hidden flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-violet-300/80">
-                    <span className="inline-flex items-center gap-1 min-w-0">
-                      <Briefcase className="h-3 w-3 shrink-0" />
-                      <span>{t(exp.role)}</span>
+                    <span className="mt-1.5 flex items-start gap-2 text-sm leading-snug text-violet-300/80">
+                      <Briefcase className="mt-[3px] h-3.5 w-3.5 shrink-0" />
+                      <span className="text-pretty">{t(exp.role)}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 min-w-0">
-                      <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="mt-1 flex items-start gap-2 text-sm leading-snug text-zinc-400">
+                      <MapPin className="mt-[3px] h-3.5 w-3.5 shrink-0" />
                       <span>{exp.location}</span>
+                    </span>
+                    <span className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-zinc-400 bg-white/[0.03] px-2 py-0.5 rounded-full border border-white/[0.06] font-medium whitespace-nowrap">
+                        {typeof exp.period === "string" ? exp.period : t(exp.period)}
+                      </span>
+                      {isLatest ? (
+                        <span className="text-xs text-violet-300/70 bg-violet-500/[0.06] px-2 py-0.5 rounded-full border border-violet-500/10 font-medium whitespace-nowrap">
+                          {t({ pt: "Mais recente", en: "Most recent" })}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
 
                   {/* Desktop: single row, left column truncates */}
                   <span className="hidden sm:block flex-1 min-w-0">
                     <span className="block font-semibold text-sm text-white truncate">{exp.company}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-violet-300/80">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] lg:text-xs text-violet-300/80">
                       <span className="inline-flex items-center gap-1 truncate">
                         <Briefcase className="h-3 w-3 shrink-0" />
                         <span className="truncate">{t(exp.role)}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 truncate">
+                      <span className="inline-flex items-center gap-1 truncate text-zinc-400">
                         <MapPin className="h-3 w-3 shrink-0" />
                         <span className="truncate">{exp.location}</span>
                       </span>
                     </span>
                   </span>
                   <span className="hidden sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <span className="text-[10px] tracking-wide text-zinc-400 bg-white/[0.03] px-1.5 py-0.5 rounded-full border border-white/[0.06] font-medium whitespace-nowrap">
+                    <span className="text-xs lg:text-[10px] lg:tracking-wide text-zinc-400 bg-white/[0.03] px-1.5 py-0.5 rounded-full border border-white/[0.06] font-medium whitespace-nowrap">
                       {typeof exp.period === "string" ? exp.period : t(exp.period)}
                     </span>
                     {isLatest ? (
-                      <span className="hidden xs:inline text-[10px] tracking-wide text-violet-300/70 bg-violet-500/[0.06] px-1.5 py-0.5 rounded-full border border-violet-500/10 font-medium whitespace-nowrap">
+                      <span className="hidden xs:inline text-xs lg:text-[10px] lg:tracking-wide text-violet-300/70 bg-violet-500/[0.06] px-1.5 py-0.5 rounded-full border border-violet-500/10 font-medium whitespace-nowrap">
                         {t({ pt: "Mais recente", en: "Most recent" })}
                       </span>
                     ) : null}
@@ -132,46 +140,8 @@ export default function ExperienceTimeline() {
                       transition={{ duration: 0.35, ease: easeOut }}
                       className="overflow-hidden"
                     >
-                      <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.06]">
-                        {exp.startRole ? (
-                          <p className="text-[13px] text-zinc-400">
-                            {t({ pt: "Cargo Inicial", en: "Starting Role" })}: {t(exp.startRole)}
-                          </p>
-                        ) : null}
-                        {hasExtras ? (
-                          <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                            {exp.remote ? (
-                              <span className="text-[10px] tracking-wide text-fuchsia-300/70 bg-fuchsia-500/[0.05] px-1.5 py-0.5 rounded-full border border-fuchsia-500/10 font-medium">
-                                {t({ pt: "Remoto", en: "Remote" })}
-                              </span>
-                            ) : null}
-                            {exp.onsite ? (
-                              <span className="text-[10px] tracking-wide text-fuchsia-300/70 bg-fuchsia-500/[0.05] px-1.5 py-0.5 rounded-full border border-fuchsia-500/10 font-medium">
-                                {t({ pt: "Presencial", en: "On-site" })}
-                              </span>
-                            ) : null}
-                            {exp.hybrid ? (
-                              <span className="text-[10px] tracking-wide text-fuchsia-300/70 bg-fuchsia-500/[0.05] px-1.5 py-0.5 rounded-full border border-fuchsia-500/10 font-medium">
-                                {t({ pt: "Híbrido", en: "Hybrid" })}
-                              </span>
-                            ) : null}
-                            {exp.languages ? (
-                              <span className="text-[10px] tracking-wide text-zinc-400 bg-white/[0.03] px-1.5 py-0.5 rounded-full border border-white/[0.06] font-medium">
-                                {exp.languages}
-                              </span>
-                            ) : null}
-                            {exp.contractType ? (
-                              <span className="text-[10px] tracking-wide text-zinc-400 bg-white/[0.03] px-1.5 py-0.5 rounded-full border border-white/[0.06] font-medium">
-                                {t(exp.contractType)}
-                              </span>
-                            ) : null}
-                          </div>
-                        ) : null}
-                        {exp.description ? (
-                          <p className="text-[13px] text-zinc-400 leading-relaxed mt-3 pt-3 border-t border-white/[0.06]">
-                            {t(exp.description)}
-                          </p>
-                        ) : null}
+                      <div className="px-4 sm:px-5 py-4 border-t border-white/[0.06]">
+                        <p className="text-[15px] lg:text-sm text-zinc-400 leading-relaxed">{t(exp.description)}</p>
                       </div>
                     </motion.div>
                   ) : null}
@@ -182,17 +152,18 @@ export default function ExperienceTimeline() {
         })}
       </div>
 
-      {hasMore ? (
-        <div className="mt-6 flex justify-center pl-8">
-          <button
-            type="button"
-            onClick={() => setVisibleCount((c) => Math.min(c + BATCH_SIZE, EXPERIENCE.length))}
-            className="min-h-[44px] px-4 text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
-          >
-            {t({ pt: "Ver mais experiências", en: "Show more experience" })}
-          </button>
-        </div>
-      ) : null}
+      <div className="mt-6 flex justify-center">
+        <button
+          type="button"
+          onClick={hasMore ? () => setVisibleCount((c) => Math.min(c + BATCH_SIZE, EXPERIENCE.length)) : collapse}
+          className="inline-flex min-h-[44px] items-center gap-1.5 px-4 text-sm lg:text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors"
+        >
+          {hasMore
+            ? t({ pt: "Ver mais experiências", en: "Show more experience" })
+            : t({ pt: "Ver menos experiências", en: "Show less experience" })}
+          <ChevronDown aria-hidden="true" className={`h-4 w-4 ${hasMore ? "" : "rotate-180"}`} />
+        </button>
+      </div>
     </div>
   );
 }

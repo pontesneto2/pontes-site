@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { useLanguage, tr } from "@/lib/language-context";
@@ -13,7 +14,8 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#0a0a0d] text-zinc-200 px-6">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-12 bg-[#0a0a0d] text-zinc-200 px-6">
+      <Image src="/images/logo-fcopontes.png" alt="fcopontes" width={1200} height={210} className="h-9 w-auto" />
       <div className="text-center max-w-md">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-500/25 bg-red-500/10">
           <AlertTriangle className="h-7 w-7 text-red-300" />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CaseJsonLd from "@/components/case/CaseJsonLd";
 
-const title = "Estudo de Caso: SECAF — Cadastro da Agricultura Familiar (SDA Ceará)";
+const title = "Estudo de Caso: SECAF, Cadastro da Agricultura Familiar (SDA Ceará)";
 const description =
   "Sistema estadual de cadastro de agricultores familiares, empreendedores e cooperativas, com fluxo de editais, cotações e propostas para a Política Estadual de Aquisição de Alimentos da Agricultura Familiar do Ceará.";
 
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: "/images/capa-secaff.png",
         width: 1200,
         height: 630,
-        alt: "SECAF — Sistema Estadual de Cadastro de Agricultores Familiares",
+        alt: "SECAF: Sistema Estadual de Cadastro de Agricultores Familiares",
       },
     ],
   },
@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/images/capa-secaff.png"
         datePublished="2026-07-24"
-        dateModified="2026-07-24"
+        dateModified="2026-12-15"
       />
       {children}
     </>

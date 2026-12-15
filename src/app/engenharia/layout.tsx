@@ -15,11 +15,13 @@ export const metadata: Metadata = {
     url: "/engenharia",
     title,
     description,
+    images: [{ url: "/images/og-fcopontes.png", width: 1200, height: 630, alt: "Francisco Pontes" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["/images/og-fcopontes.png"],
   },
 };
 

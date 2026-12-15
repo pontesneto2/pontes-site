@@ -1,3 +1,5 @@
+<img src="public/icons/icon-192.png" alt="fcopontes" width="72" />
+
 # fcopts.com.br
 
 Portfólio construído em Next.js (App Router), sem CMS e sem libs de i18n/UI de terceiros — as decisões de arquitetura abaixo priorizam performance percebida, SEO técnico e um formulário de contato que funciona de verdade (nada de `mailto:`).
@@ -20,10 +22,6 @@ Portfólio construído em Next.js (App Router), sem CMS e sem libs de i18n/UI de
 
 **Animações orientadas a viewport.** Framer Motion com `whileInView` em vez de animar tudo no mount — cada seção só anima quando entra na tela, reduzindo trabalho de layout/paint no carregamento inicial.
 
-**Landing comercial com gerador de proposta por IA.** A página `/trabalhe-comigo` (redirect 308 de `/work-with-me`) tem um gerador de proposta: o Route Handler `src/app/api/proposta/route.ts` valida um captcha Cloudflare Turnstile, aplica rate limit e honeypot, chama a Anthropic API (`claude-haiku-4-5`) e devolve uma proposta estruturada com preço/prazo determinísticos (`src/lib/proposta/pricing.server.ts`) — com fallback pro WhatsApp se algo falhar. A proposta gerada vira PDF (`@react-pdf/renderer` + QR code) e pode ser enviada por e-mail via `src/app/api/proposta-send/route.ts`.
-
-**Avaliações reais do Google, curadas manualmente.** `trabalhe-comigo/GoogleReviews.tsx` (seção "O que dizem no Google", na landing comercial) lê `src/data/google-reviews.json` (nota geral, total de avaliações e a lista curada), no mesmo espírito de `testimonials.json`. A Google Places API foi avaliada e descartada: qualquer API do Google Maps Platform exige conta de faturamento (cartão) vinculada ao projeto mesmo dentro da cota gratuita, e a Business Profile API (que dispensa cartão) exige OAuth como dono do perfil + aprovação manual do Google para acesso a reviews — inviável para atualização simples. Com `reviews: []`, a seção fica oculta (sem dado fake).
-
 ## Stack
 
 | Camada | Escolha | Por quê |
@@ -42,14 +40,11 @@ src/
 ├── app/
 │   ├── layout.tsx        # metadata, fontes, LanguageProvider
 │   ├── page.tsx          # hero, seções, carrossel de projetos
-│   ├── trabalhe-comigo/  # landing comercial + gerador de proposta por IA
-│   ├── case/<slug>/      # case studies (ucopiloto, imidooh)
+│   ├── case/<slug>/      # case studies; dados comuns ao card em lib/case-studies.ts
 │   ├── privacidade/      # política de privacidade (LGPD)
 │   ├── api/
 │   │   ├── contact/      # Route Handler: validação + Resend
-│   │   ├── github-stats/ # proxy cacheado da API pública do GitHub
-│   │   ├── proposta/     # Turnstile + rate limit + Anthropic → proposta
-│   │   └── proposta-send/# envia o PDF da proposta por e-mail (Resend)
+│   │   └── github-stats/ # proxy cacheado da API pública do GitHub
 │   ├── sitemap.ts        # MetadataRoute.Sitemap
 │   └── robots.ts         # MetadataRoute.Robots
 ├── components/
@@ -58,15 +53,12 @@ src/
 │   ├── GithubStats.tsx   # estatísticas do GitHub (via /api/github-stats)
 │   ├── SkillsTools.tsx
 │   ├── Testimonials.tsx
-│   ├── case/             # blocos reutilizados nas páginas de case study
-│   └── trabalhe-comigo/  # seções da landing + gerador/PDF de proposta
-│       └── GoogleReviews.tsx # avaliações reais do Google (curadas em data/google-reviews.json)
-├── data/testimonials.json, google-reviews.json
+│   └── case/             # blocos reutilizados nas páginas de case study
+├── data/testimonials.json
 └── lib/
     ├── language-context.tsx  # provider de i18n + helper tr()
-    ├── constants.ts
     ├── fonts.ts
-    └── proposta/             # pricing, rate limit e Turnstile (server-side)
+    └── security/             # rate limit durável e guard de Origin (server-side)
 ```
 
 ## Rodando localmente
@@ -79,16 +71,11 @@ npm run dev        # http://localhost:3000
 Variáveis de ambiente (`.env.local`):
 
 ```bash
-RESEND_API_KEY=                  # sem isso, /api/contact e /api/proposta-send respondem 503
-CONTACT_TO_EMAIL=                # destino dos e-mails do formulário/proposta
+RESEND_API_KEY=                  # sem isso, /api/contact responde 503
+CONTACT_TO_EMAIL=                # destino dos e-mails do formulário
 GITHUB_TOKEN=                    # opcional, eleva o rate limit de /api/github-stats
-ANTHROPIC_API_KEY=               # gerador de proposta por IA; sem isso, cai no fallback
 NEXT_PUBLIC_SITE_URL=            # opcional, default https://fcopts.com.br
-# Cloudflare Turnstile (anti-spam do gerador de proposta).
-# Chaves de teste "always pass" para dev:
-#   site 1x00000000000000000000AA / secret 1x0000000000000000000000000000000AA
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=
-TURNSTILE_SECRET_KEY=
+DATABASE_URL=                    # opcional, rate-limit durável do /api/contact (Neon)
 ```
 
 ```bash

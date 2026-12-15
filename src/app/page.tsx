@@ -16,13 +16,13 @@ import Preloader from "@/components/Preloader";
 import LogosMarquee from "@/components/LogosMarquee";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
+import { getCaseStudy, type CaseStudySlug } from "@/lib/case-studies";
+import { useActiveSlideHeight } from "@/lib/use-active-slide-height";
+import { useGithubContributions } from "@/lib/use-github-contributions";
 import {
   Code,
-  Github,
-  Linkedin,
   Lock,
   Building2,
-  Clock,
   Smartphone,
   Users,
   Gauge,
@@ -31,11 +31,11 @@ import {
   FileText,
   Monitor,
   Globe,
-  RefreshCcw,
   Activity,
   AppWindow,
   Instagram,
   ChevronDown,
+  ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -67,8 +67,26 @@ import {
   SiSymfony,
   SiFigma,
 } from "react-icons/si";
-import { FcGoogle } from "react-icons/fc";
+import { FaAndroid, FaApple, FaLinkedinIn } from "react-icons/fa6";
 import type { IconType } from "react-icons";
+
+const SOCIAL_LINKS: Array<{ href: string; label: string; hint: Bilingual; icon: IconType; iconClass: string }> = [
+  {
+    href: "https://github.com/pontesneto2",
+    label: "GitHub",
+    hint: { pt: "Visitar GitHub", en: "Visit GitHub" },
+    icon: SiGithub,
+    iconClass: "text-white",
+  },
+  {
+    href: "https://www.linkedin.com/in/fcopts",
+    label: "LinkedIn",
+    hint: { pt: "Visitar LinkedIn", en: "Visit LinkedIn" },
+    icon: FaLinkedinIn,
+    // O logo oficial é o "in" branco sobre o quadrado azul.
+    iconClass: "rounded-[9px] bg-[#0A66C2] p-2 text-white",
+  },
+];
 
 const projectTagIconMap: Record<string, IconType> = {
   "React Native": SiReact,
@@ -120,64 +138,45 @@ function ProjectTagIcon({
   );
 }
 
-const categoryBadgeMap: Record<string, { icon: LucideIcon; className: string }> = {
-  "Sistema Web+Admin": {
-    icon: Monitor,
-    className: "bg-blue-500/10 border-blue-400/30 text-blue-300",
-  },
-  "Web System+Admin": {
-    icon: Monitor,
-    className: "bg-blue-500/10 border-blue-400/30 text-blue-300",
-  },
-  "Aplicativo Mobile Nativo": {
-    icon: Smartphone,
-    className: "bg-cyan-500/10 border-cyan-400/30 text-cyan-300",
-  },
-  "Native Mobile App": {
-    icon: Smartphone,
-    className: "bg-cyan-500/10 border-cyan-400/30 text-cyan-300",
-  },
-  "Aplicativo PWA": {
-    icon: AppWindow,
-    className: "bg-amber-500/10 border-amber-400/30 text-amber-300",
-  },
-  "PWA App": {
-    icon: AppWindow,
-    className: "bg-amber-500/10 border-amber-400/30 text-amber-300",
-  },
-  "Site Institucional": {
-    icon: Globe,
-    className: "bg-fuchsia-500/10 border-fuchsia-400/30 text-fuchsia-300",
-  },
-  "Institutional Website": {
-    icon: Globe,
-    className: "bg-fuchsia-500/10 border-fuchsia-400/30 text-fuchsia-300",
-  },
+const categoryIconMap: Record<string, LucideIcon> = {
+  "Sistema Web+Admin": Monitor,
+  "Web System+Admin": Monitor,
+  "Aplicativo Mobile Nativo": Smartphone,
+  "Native Mobile App": Smartphone,
+  "Aplicativo PWA": AppWindow,
+  "PWA App": AppWindow,
+  "Site Institucional": Globe,
+  "Institutional Website": Globe,
 };
 
-function CategoryPill({ label }: { label: string }) {
-  const config = categoryBadgeMap[label];
-  const Icon = config?.icon ?? Code;
-  const className = config?.className ?? "bg-white/10 border-white/20 text-violet-200";
+// Sits over the project cover (bottom left), so it stays neutral instead of color-coded.
+function CategoryBadge({ labels }: { labels: string[] }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 sm:gap-1.5 w-fit px-1.5 py-0.5 sm:px-2 rounded-md text-[10px] sm:text-[13px] font-medium border whitespace-nowrap ${className}`}
-    >
-      <Icon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-      {label}
-    </span>
-  );
-}
-
-function CategoryBadge({ labels, compact = false }: { labels: string[]; compact?: boolean }) {
-  return (
-    <div className={`flex flex-wrap gap-1 sm:gap-1.5 ${compact ? "mb-2" : "mb-4"}`}>
-      {labels.map((l) => (
-        <CategoryPill key={l} label={l} />
-      ))}
+    <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex flex-wrap gap-1">
+      {labels.map((label) => {
+        const Icon = categoryIconMap[label] ?? Code;
+        return (
+          <span
+            key={label}
+            className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-medium leading-none text-zinc-200 lg:text-[10px] whitespace-nowrap backdrop-blur-sm"
+          >
+            <Icon aria-hidden="true" className="h-2.5 w-2.5 shrink-0 text-zinc-400" />
+            {label}
+          </span>
+        );
+      })}
     </div>
   );
 }
+
+// Projects with a case study share their text and stack with it, so card and page never disagree.
+function fromCaseStudy(slug: CaseStudySlug) {
+  const { description, owner, stack } = getCaseStudy(slug);
+  return { caseStudy: `/case/${slug}`, blurb: description, owner, tags: stack };
+}
+
+// pt-1 + pb-2 of the projects rail, in px.
+const RAIL_PADDING_Y = 12;
 
 export default function Page() {
   const { lang } = useLanguage();
@@ -188,6 +187,8 @@ export default function Page() {
 
   const featuredScrollRef = useRef<HTMLDivElement>(null);
   const [featuredCurrentIndex, setFeaturedCurrentIndex] = useState(0);
+  const [featuredScrollable, setFeaturedScrollable] = useState(true);
+  const [expandedProject, setExpandedProject] = useState<string | null>(null);
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
 
   const visibleSecondaryProjectsCountRef = useRef(0);
@@ -196,14 +197,20 @@ export default function Page() {
     const el = featuredScrollRef.current;
     if (!el) return;
 
-    const firstCard = el.children[0] as HTMLElement | undefined;
-    if (firstCard) {
-      const gap = 32;
-      const cardStep = firstCard.offsetWidth + gap;
-      const index = Math.round(el.scrollLeft / cardStep);
-      setFeaturedCurrentIndex(Math.max(0, Math.min(visibleSecondaryProjectsCountRef.current - 1, index)));
-    }
+    // Proportional to the scroll range: several cards fit on screen at once, so counting
+    // card widths would never reach the last project.
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const lastIndex = visibleSecondaryProjectsCountRef.current - 1;
+    const scrollable = maxScroll > 2;
+    setFeaturedScrollable(scrollable);
+    setFeaturedCurrentIndex(
+      scrollable ? Math.max(0, Math.min(lastIndex, Math.round((el.scrollLeft / maxScroll) * lastIndex))) : 0,
+    );
   };
+
+  // One card per view on phones: the rail follows the height of the card on screen.
+  const slideHeight = useActiveSlideHeight(featuredScrollRef, featuredCurrentIndex, "(max-width: 639px)", projectFilter);
+  const railHeight = slideHeight === undefined ? undefined : slideHeight + RAIL_PADDING_Y;
 
   useEffect(() => {
     updateFeaturedScrollProgress();
@@ -266,7 +273,6 @@ export default function Page() {
 
   const featuredProjects: Array<{
     title: string;
-    subtitle: Bilingual;
     tags: string[];
     link: string;
     caseStudy?: string;
@@ -274,11 +280,12 @@ export default function Page() {
     placeholder?: boolean;
     private?: boolean;
     ctaLabel?: Bilingual;
+    onAppStores?: boolean;
     secondaryLink?: { url: string; label: Bilingual; icon: LucideIcon };
     blurb: Bilingual;
     category: Bilingual[];
     thumb: string;
-    highlights?: Array<{ icon: LucideIcon; value: Bilingual }>;
+    owner: { label: Bilingual; value: Bilingual };
     impact?: Array<{ icon: LucideIcon; value: Bilingual; label: Bilingual }>;
     bgClass: string;
     badge?: Bilingual;
@@ -286,181 +293,82 @@ export default function Page() {
   }> = [
     {
       title: "SDA Ceará - App Mobile",
-      subtitle: { pt: "", en: "" },
-      tags: ["React Native", "PostgreSQL", ".NET", "C#", "PHP", "Docker", "Kubernetes", "Grafana", "Prometheus"],
       link: "https://apps.apple.com/br/app/sda-cear%C3%A1/id1465592742",
-      caseStudy: "/case/sda-ceara",
-      ctaLabel: { pt: "Confira nas lojas iOS e Android", en: "Get it on iOS and Android" },
-      blurb: {
-        pt: "Aplicativo móvel para gerenciamento e acompanhamento dos setores da Secretaria do Desenvolvimento Agrário do Ceará, centralizando processos e indicadores administrativos em um só lugar.",
-        en: "Mobile app to manage and track the sectors of Ceará's State Agrarian Development Department, centralizing administrative processes and indicators in one place.",
-      },
+      ...fromCaseStudy("sda-ceara"),
+      ctaLabel: { pt: "Confira nas lojas", en: "Get the app" },
+      onAppStores: true,
       category: [{ pt: "Aplicativo Mobile Nativo", en: "Native Mobile App" }, { pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-sda-app-v2.png",
       bgClass: FEATURED_PROJECT_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "1,8 anos de produção", en: "1.8 years in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Governo do Ceará junto com a Secretaria de Desenvolvimento Agrário", en: "Idealized by: Government of Ceará together with the Secretariat of Agrarian Development" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "1.000+", en: "1,000+" }, label: { pt: "Usuários", en: "Users" } },
-        { icon: RefreshCcw, value: { pt: "Refatorado", en: "Refactored" }, label: { pt: "", en: "" } },
-        { icon: Smartphone, value: { pt: "300+", en: "300+" }, label: { pt: "Logins simultâneos", en: "Concurrent logins" } },
-        { icon: Clock, value: { pt: "1,8 anos", en: "1.8 years" }, label: { pt: "de desenvolvimento sem IA", en: "of development without AI" } },
-      ],
     },
     {
       title: "2º Colégio da Polícia Militar Coronel Hervano Macêdo Júnior (2º CPM-CHMJ)",
-      subtitle: { pt: "", en: "" },
-      tags: ["PHP", "Laravel", "C#", ".NET", "Angular", "PostgreSQL", "Docker", "Git", "Jira", "Grafana"],
       link: "https://com3brasil.com.br/cpmce/sistemas/",
-      caseStudy: "/case/sistema-escolar-policia",
-      ctaLabel: { pt: "Visite", en: "Visit" },
-      blurb: {
-        pt: "Sistema de gestão escolar para o 2º Colégio da Polícia Militar, com acesso controlado por perfil para acompanhamento acadêmico e administrativo. Sistema COM3 para a gestão acadêmica e o portal Aluno Online da SEDUC para o acompanhamento escolar.",
-        en: "School management system for the 2nd Military Police School, with role-based access for academic and administrative tracking. COM3 system for academic management and the SEDUC Aluno Online portal for tracking student progress.",
-      },
+      ...fromCaseStudy("sistema-escolar-policia"),
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-escolar.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "1,2 anos de produção", en: "1.2 years in production" } },
-        { icon: Building2, value: { pt: "Idealizadora: Com3 Brasil", en: "Idealized by: Com3 Brasil" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "2.350+", en: "2,350+" }, label: { pt: "Usuários", en: "Users" } },
-        { icon: Gauge, value: { pt: "99,9%", en: "99.9%" }, label: { pt: "Uptime", en: "Uptime" } },
-        { icon: Rocket, value: { pt: "-2 meses", en: "-2 months" }, label: { pt: "MVP antes do prazo", en: "MVP ahead of schedule" } },
-      ],
     },
     {
       title: "Ucopiloto - App",
-      subtitle: { pt: "", en: "" },
-      tags: [
-        "React Native",
-        "TypeScript",
-        "Next.js",
-        "Node.js",
-        "Express.js",
-        "NestJS",
-        "PostgreSQL",
-        "Prisma",
-        "Docker",
-      ],
       link: "https://www.ucopiloto.com.br/",
-      caseStudy: "/case/ucopiloto",
-      ctaLabel: { pt: "Visitar website", en: "Visit website" },
-      blurb: {
-        pt: "Aplicativo para conectar motoristas e oficinas de maneira inteligente, simplificando agendamentos, orçamentos e o acompanhamento de serviços automotivos. Idealizadora: Click Software House.",
-        en: "App that connects drivers and repair shops intelligently, simplifying bookings, quotes and tracking of automotive services. Idealized by: Click Software House.",
-      },
+      ...fromCaseStudy("ucopiloto"),
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       category: [{ pt: "Aplicativo Mobile Nativo", en: "Native Mobile App" }, { pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-ucopiloto.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "5 meses de produção", en: "5 months in production" } },
-        { icon: Building2, value: { pt: "Idealizadora: Click SF", en: "Idealized by: Click SF" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "200+", en: "200+" }, label: { pt: "Usuários", en: "Users" } },
-        { icon: Gauge, value: { pt: "99,9%", en: "99.9%" }, label: { pt: "Uptime", en: "Uptime" } },
-        { icon: TrendingDown, value: { pt: "-35%", en: "-35%" }, label: { pt: "Tempo de agendamento", en: "Scheduling time" } },
-      ],
     },
     {
       title: "Sistema de Indicadores de Demandas e Ações - SDA CE",
-      subtitle: { pt: "", en: "" },
-      tags: ["PHP", "Laravel", "PostgreSQL", "SQL", "Power BI", "Docker", "Git"],
       link: "https://www.com3brasil.com.br/v9/app/demanda/login/",
-      caseStudy: "/case/sda-indicadores",
-      ctaLabel: { pt: "Visite", en: "Visit" },
-      blurb: {
-        pt: "Painel de acompanhamento de demandas e ações estratégicas da secretaria, com indicadores em tempo real.",
-        en: "Dashboard to track the department's demands and strategic actions, with real-time indicators.",
-      },
+      ...fromCaseStudy("sda-indicadores"),
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-id.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "6 meses de produção", en: "6 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: SDA Ceará", en: "Idealized by: SDA Ceará" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "130+", en: "130+" }, label: { pt: "Demandas monitoradas/mês", en: "Demands tracked/month" } },
-        { icon: Gauge, value: { pt: "99,5%", en: "99.5%" }, label: { pt: "Uptime", en: "Uptime" } },
-        { icon: Rocket, value: { pt: "-25%", en: "-25%" }, label: { pt: "Tempo de resposta a demandas", en: "Demand response time" } },
-      ],
     },
     {
       title: "Sistema SECAF - Sistema Estadual de Cadastro de Agricultores Familiares",
-      subtitle: { pt: "", en: "" },
-      tags: ["Git", "Docker", ".NET", "C#", "PHP", "Angular"],
       link: "https://sistemas2.sda.ce.gov.br/scriptcase/app/secaf/login/",
-      caseStudy: "/case/secaf",
-      ctaLabel: { pt: "Visite", en: "Visit" },
-      blurb: {
-        pt: "Sistema estadual de cadastro de produtores da agricultura familiar.",
-        en: "State-level registry system for family farming producers.",
-      },
+      ...fromCaseStudy("secaf"),
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-secaff.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "14 meses de produção", en: "14 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Governo do Ceará", en: "Idealized by: Government of Ceará" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "20.000+", en: "20,000+" }, label: { pt: "Produtores cadastrados", en: "Registered producers" } },
-        { icon: Gauge, value: { pt: "99,6%", en: "99.6%" }, label: { pt: "Uptime", en: "Uptime" } },
-      ],
     },
     {
       title: "PAA-Leite - Programa de Aquisição de Alimentos (Leite)",
-      subtitle: { pt: "", en: "" },
-      tags: ["Git", ".NET", "C#", "Angular", "PHP", "Docker", "Scriptcase"],
       link: "https://sistemas2.sda.ce.gov.br/scriptcase/app/sea_leite/login/",
-      caseStudy: "/case/paa-leite",
-      ctaLabel: { pt: "Visite", en: "Visit" },
-      blurb: {
-        pt: "O PAA Leite (Programa de Aquisição de Alimentos, modalidade Incentivo à Produção e ao Consumo de Leite) é uma política pública federal que compra leite de pequenos produtores e o distribui gratuitamente para famílias carentes, ajudando quem produz e alimentando quem precisa.",
-        en: "PAA Leite (Food Acquisition Program, Incentive for Milk Production and Consumption modality) is a federal public policy that buys milk from small producers and distributes it for free to families in need, helping producers and feeding those who need it.",
-      },
+      ...fromCaseStudy("paa-leite"),
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-paa-leite.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "9 meses de produção", en: "9 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Secretaria do Desenvolvimento Agrário CE", en: "Idealized by: Ceará Agrarian Development Secretariat" } },
-      ],
-      impact: [
-        { icon: Users, value: { pt: "5.000+", en: "5,000+" }, label: { pt: "Registros de entrega/quinzena", en: "Delivery records/cycle" } },
-        { icon: Activity, value: { pt: "Rede estadual", en: "Statewide network" }, label: { pt: "de laticínios parceiros", en: "of partner dairy plants" } },
-      ],
     },
     {
       title: "Sistema FEDAF - Fundo Estadual de Desenvolvimento da Agricultura",
-      subtitle: { pt: "", en: "" },
       tags: ["Git", "Docker", "PHP", "Laravel", "Angular", "Scriptcase"],
       link: "https://sistemas2.sda.ce.gov.br/scriptcase/app/fedaf/login/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Sistema de gestão do Fundo Estadual de Desenvolvimento da Agricultura Familiar.",
         en: "Management system for the State Fund for Family Agriculture Development.",
+      },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Governo do Estado do Ceará", en: "Government of the State of Ceará" },
       },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-fedaf-gov.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "13 meses de produção", en: "13 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Governo do Ceará", en: "Idealized by: Government of Ceará" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "25.000+", en: "25,000+" }, label: { pt: "Produtores cadastrados", en: "Registered producers" } },
         { icon: Gauge, value: { pt: "99,6%", en: "99.6%" }, label: { pt: "Uptime", en: "Uptime" } },
@@ -469,22 +377,21 @@ export default function Page() {
     },
     {
       title: "Sistema Integrado de Gestão - SIG (Instituto Agropolos)",
-      subtitle: { pt: "", en: "" },
       tags: [".NET", "C#", "Angular", "MongoDB", "Docker", "Git", "TypeScript"],
       link: "http://sigapp.institutoagropolos.org.br/login",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Sistema de gestão institucional para controle de processos administrativos e indicadores internos.",
         en: "Institutional management system for administrative processes and internal indicators.",
+      },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Instituto Agropolos", en: "Instituto Agropolos" },
       },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-sigma.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "12 meses de produção", en: "12 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Instituto Agropolos", en: "Idealized by: Instituto Agropolos" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "10.000+", en: "10,000+" }, label: { pt: "Usuários", en: "Users" } },
         { icon: Gauge, value: { pt: "99,7%", en: "99.7%" }, label: { pt: "Uptime", en: "Uptime" } },
@@ -493,22 +400,21 @@ export default function Page() {
     },
     {
       title: "Sistema Especial Fazenda Chapéu - IDACE",
-      subtitle: { pt: "", en: "" },
       tags: ["Scriptcase", "PHP", "JavaScript", "Java Spring Boot", "PostgreSQL", "Docker", "Git"],
       link: "https://www.idace.ce.gov.br/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Sistema de regularização de matrícula de imóveis cedidos para a população do estado do Ceará.",
         en: "System for regularizing land title records granted to the population of Ceará state.",
+      },
+      owner: {
+        label: { pt: "Idealizadora", en: "Idealized by" },
+        value: { pt: "Secretaria do Desenvolvimento Agrário (SDA)", en: "State Agrarian Development Secretariat (SDA)" },
       },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-idace.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "14 meses de produção", en: "14 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: SDA Ceará", en: "Idealized by: SDA Ceará" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "30.000+", en: "30,000+" }, label: { pt: "Títulos regularizados", en: "Regularized titles" } },
         { icon: Gauge, value: { pt: "99,6%", en: "99.6%" }, label: { pt: "Uptime", en: "Uptime" } },
@@ -517,22 +423,21 @@ export default function Page() {
     },
     {
       title: "Sistema Integra - Projeto São José IV",
-      subtitle: { pt: "", en: "" },
       tags: ["Git", "Docker", ".NET", "C#", "Angular", "Prometheus", "Grafana"],
       link: "https://integrapsj.sda.ce.gov.br/login",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Sistema de gestão do Projeto São José IV, com monitoramento de indicadores via Grafana e Prometheus.",
         en: "Management system for the São José IV Project, with indicator monitoring via Grafana and Prometheus.",
+      },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Governo do Estado do Ceará", en: "Government of the State of Ceará" },
       },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-psjiv.png",
       bgClass: NEUTRAL_BG,
       badge: { pt: "Em produção", en: "In production" },
-      highlights: [
-        { icon: Clock, value: { pt: "1 ano de produção", en: "1 year in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Governo do Ceará", en: "Idealized by: Government of Ceará" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "9.000+", en: "9,000+" }, label: { pt: "Usuários ativos", en: "Active users" } },
         { icon: Gauge, value: { pt: "99,7%", en: "99.7%" }, label: { pt: "Uptime", en: "Uptime" } },
@@ -541,7 +446,6 @@ export default function Page() {
     },
     {
       title: "Sistema Diário de Obras - ALPHA",
-      subtitle: { pt: "", en: "" },
       tags: ["Node.js", "Express.js", "Prisma", "PostgreSQL", "Docker", "Git", "Tailwind CSS", "TypeScript"],
       link: "",
       private: true,
@@ -549,20 +453,19 @@ export default function Page() {
         pt: "Diário de obras digital para registrar atividades, ocorrências e o avanço físico da construção.",
         en: "Digital construction logbook to record activities, incidents and physical progress.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Alfa Construções", en: "Alfa Construções" },
+      },
       category: [{ pt: "Sistema Web+Admin", en: "Web System+Admin" }, { pt: "Aplicativo PWA", en: "PWA App" }],
       thumb: "/images/capa-diario.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "4 meses de produção", en: "4 months in production" } },
-        { icon: Building2, value: { pt: "Idealizador: Alfa Construções", en: "Idealized by: Alfa Construções" } },
-      ],
     },
     {
       title: "Website Instituto Anjos Digitais",
-      subtitle: { pt: "", en: "" },
       tags: ["WordPress", "PHP", "JavaScript", "Bootstrap", "Docker", "Git"],
       link: "https://anjosdigitais.org/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       secondaryLink: {
         url: "https://www.instagram.com/anjos_digitais/",
         label: { pt: "Veja no Instagram", en: "See on Instagram" },
@@ -572,34 +475,33 @@ export default function Page() {
         pt: "Site institucional para divulgação de projetos sociais e captação de apoiadores.",
         en: "Institutional website to promote social projects and attract supporters.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Anjos Digitais", en: "Anjos Digitais" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-anjo.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "2 meses de desenvolvimento", en: "2 months of development" } },
-        { icon: Building2, value: { pt: "Idealizador: Anjos Digitais", en: "Idealized by: Anjos Digitais" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "3.000+", en: "3,000+" }, label: { pt: "Visitas mensais", en: "Monthly visits" } },
       ],
     },
     {
       title: "Website Instituto Agropolos do Ceará",
-      subtitle: { pt: "", en: "" },
       tags: ["WordPress", "PHP", "Symfony", "Figma"],
       link: "https://institutoagropolos.org.br/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Site institucional do instituto, com apresentação de projetos e informações institucionais.",
         en: "Institutional website for the institute, presenting projects and institutional information.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Instituto Agropolos", en: "Instituto Agropolos" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-agro.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "2 meses de desenvolvimento", en: "2 months of development" } },
-        { icon: Building2, value: { pt: "Idealizador: Instituto Agropolos", en: "Idealized by: Instituto Agropolos" } },
-      ],
       impact: [
         { icon: Users, value: { pt: "10.000+", en: "10,000+" }, label: { pt: "Visitas mensais", en: "Monthly visits" } },
         { icon: Rocket, value: { pt: "Projeto dinâmico", en: "Dynamic project" }, label: { pt: "", en: "" } },
@@ -607,39 +509,37 @@ export default function Page() {
     },
     {
       title: "Website UJVP CE",
-      subtitle: { pt: "", en: "" },
       tags: ["WordPress", "PHP", "Docker", "Git"],
       link: "https://ujvp.org.br/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Site institucional da organização social, com apresentação da entidade e canais de contato.",
         en: "Institutional website for the nonprofit organization, with an overview and contact channels.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "UJVP CE", en: "UJVP CE" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-site-ujvp.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "1 mês de desenvolvimento", en: "1 month of development" } },
-        { icon: Building2, value: { pt: "Idealizador: UJVP CE", en: "Idealized by: UJVP CE" } },
-      ],
     },
     {
       title: "Website SDA CE",
-      subtitle: { pt: "", en: "" },
       tags: ["WordPress", "PHP"],
       link: "https://www.sda.ce.gov.br/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Site institucional da Secretaria do Desenvolvimento Agrário do Ceará, no qual atuei apenas com manutenção.",
         en: "Institutional website for the Ceará State Agrarian Development Department, on which I worked on maintenance only.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Governo do Estado do Ceará", en: "Government of the State of Ceará" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-site-sda-ceara.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "Manutenção contínua", en: "Ongoing maintenance" } },
-        { icon: Building2, value: { pt: "Idealizador: Governo do Ceará", en: "Idealized by: Government of Ceará" } },
-      ],
       impact: [
         { icon: Gauge, value: { pt: "99,5%", en: "99.5%" }, label: { pt: "Uptime", en: "Uptime" } },
         { icon: Users, value: { pt: "30.000+", en: "30,000+" }, label: { pt: "Visitas mensais", en: "Monthly visits" } },
@@ -647,74 +547,65 @@ export default function Page() {
     },
     {
       title: "Website Silva & Duarte Advogados",
-      subtitle: { pt: "", en: "" },
       tags: ["GitHub", "Git", "TypeScript", "JavaScript", "Tailwind CSS"],
       link: "https://www.silvaeduarteadvogados.com/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Site institucional do escritório de advocacia, com apresentação das áreas de atuação e canais de contato.",
         en: "Institutional website for the law firm, presenting its practice areas and contact channels.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Silva & Duarte", en: "Silva & Duarte" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-silva-duarte.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "1 mês de desenvolvimento", en: "1 month of development" } },
-        { icon: Building2, value: { pt: "Idealizador: Silva & Duarte", en: "Idealized by: Silva & Duarte" } },
-      ],
     },
     {
       title: "Landing Page Sarrubbo Advogados",
-      subtitle: { pt: "", en: "" },
       tags: ["Next.js", "TypeScript", "Tailwind CSS", "Git"],
       link: "https://sarrubboadvogados.com.br/",
-      ctaLabel: { pt: "Visite", en: "Visit" },
+      ctaLabel: { pt: "Visitar site", en: "Visit website" },
       blurb: {
         pt: "Landing page institucional do escritório de advocacia, com apresentação das áreas de atuação e canais de contato para captação de clientes.",
         en: "Institutional landing page for the law firm, presenting its practice areas and contact channels for client acquisition.",
       },
+      owner: {
+        label: { pt: "Idealizador", en: "Idealized by" },
+        value: { pt: "Sarrubbo Advogados", en: "Sarrubbo Advogados" },
+      },
       category: [{ pt: "Site Institucional", en: "Institutional Website" }],
       thumb: "/images/capa-sarrubbo-advogados.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "Desenvolvimento rápido", en: "Fast development" } },
-        { icon: Building2, value: { pt: "Idealizador: Sarrubbo Advogados", en: "Idealized by: Sarrubbo Advogados" } },
-      ],
     },
     {
       title: "iMidooh - App",
-      subtitle: { pt: "", en: "" },
-      tags: [
-        "React Native",
-        "TypeScript",
-        "Next.js",
-        "Node.js",
-        "Express.js",
-        "NestJS",
-        "PostgreSQL",
-        "Prisma",
-        "Docker",
-      ],
       link: "",
-      caseStudy: "/case/imidooh",
+      ...fromCaseStudy("imidooh"),
       discontinued: true,
-      blurb: {
-        pt: "Plataforma mobile para operar mídia Digital Out Of Home em recursos visuais dos mais diversos tipos.",
-        en: "Mobile platform to operate Digital Out Of Home media across all kinds of visual resources.",
-      },
       category: [{ pt: "Aplicativo Mobile Nativo", en: "Native Mobile App" }, { pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-imidooh.png",
       bgClass: NEUTRAL_BG,
-      highlights: [
-        { icon: Clock, value: { pt: "6 meses", en: "6 months" } },
-        { icon: Building2, value: { pt: "Idealizadora: Click SF", en: "Idealized by: Click SF" } },
-      ],
     },
   ];
 
+  const contributions = useGithubContributions();
+  const currentYear = new Date().getFullYear();
   const impactStats: Array<{ value: string; label: Bilingual }> = [
-    { value: "30+", label: { pt: "Plataformas entregues", en: "Platforms delivered" } },
-    { value: "99.7%", label: { pt: "Uptime\nmédio", en: "Average\nuptime" } },
+    // Some enquanto carrega ou se a API falhar, em vez de exibir um número inventado.
+    ...(contributions
+      ? [
+          {
+            value: contributions.toLocaleString(lang === "pt" ? "pt-BR" : "en-US"),
+            label: {
+              pt: `Contribuições\nno GitHub em ${currentYear}`,
+              en: `GitHub contributions\nin ${currentYear}`,
+            },
+          },
+        ]
+      : []),
+    { value: "30+", label: { pt: "Plataformas\nentregues", en: "Platforms\ndelivered" } },
     { value: "6+", label: { pt: "Anos de\nexperiência", en: "Years of\nexperience" } },
   ];
 
@@ -757,123 +648,71 @@ export default function Page() {
 
 
   const renderProjectCta = (project: (typeof featuredProjects)[number]) => {
-    const ctaClass =
-      "inline-flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-semibold w-fit transition-all duration-200";
-    const solidClass =
-      "bg-white text-violet-700 hover:bg-zinc-100 hover:scale-[1.03] hover:shadow-lg hover:shadow-black/20";
-    const outlineClass =
-      "border border-white/35 text-white hover:bg-white hover:text-violet-700 hover:border-white hover:scale-[1.03]";
+    const primaryClass =
+      "group/cta inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-400/[0.12] px-3 lg:px-3.5 text-[13px] font-medium text-white transition-colors duration-200 hover:border-violet-300/40 hover:bg-violet-400/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300";
+    const quietClass =
+      "inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-xl px-2 text-[13px] font-medium text-zinc-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300";
+    const iconClass = "h-3.5 w-3.5 shrink-0";
 
-    const caseStudyButton = project.caseStudy ? (
-      <Link
-        href={project.caseStudy}
-        onClick={() => track("case_study_click", { project: project.title })}
-        className={`${ctaClass} ${project.link || project.discontinued || project.private ? outlineClass : solidClass}`}
-      >
-        {t({ pt: "Ver estudo de caso", en: "View case study" })}
-        <FileText className="h-3.5 w-3.5" />
-      </Link>
-    ) : null;
-
-    const secondaryLinkButton = project.secondaryLink ? (
-      <a
-        href={project.secondaryLink.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-300 transition-colors duration-200"
-      >
-        <project.secondaryLink.icon className="h-3.5 w-3.5" />
-        {t(project.secondaryLink.label)}
-      </a>
-    ) : null;
-
-    if (project.discontinued) {
-      return (
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className={`${ctaClass} bg-white/10 text-zinc-400 cursor-not-allowed`}
-            aria-disabled="true"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            {t({ pt: "Descontinuado", en: "Discontinued" })}
-          </span>
-          {caseStudyButton}
-        </div>
-      );
-    }
-
-    if (project.private) {
-      return (
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className={`${ctaClass} bg-white/10 text-zinc-400 cursor-not-allowed`}
-            aria-disabled="true"
-          >
-            <Lock className="h-3.5 w-3.5" />
-            {t({ pt: "Privado", en: "Private" })}
-          </span>
-          {caseStudyButton}
-        </div>
-      );
-    }
-
-    if (project.placeholder) {
-      return (
-        <span
-          className={`${ctaClass} bg-white/10 text-zinc-400 cursor-not-allowed`}
-          aria-disabled="true"
-        >
-          <Lock className="h-3.5 w-3.5" />
-          {t({ pt: "Em breve", en: "Coming soon" })}
-        </span>
-      );
-    }
-
-    if (project.link && caseStudyButton) {
-      return (
-        <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${ctaClass} ${solidClass}`}
-          >
-            {project.ctaLabel ? t(project.ctaLabel) : t({ pt: "Visite o website", en: "Visit website" })}
-          </a>
-          {caseStudyButton}
-          {secondaryLinkButton}
-        </div>
-      );
-    }
-
-    if (caseStudyButton) {
-      return caseStudyButton;
-    }
-
-    if (project.link) {
-      return (
-        <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${ctaClass} ${solidClass}`}
-          >
-            {project.ctaLabel ? t(project.ctaLabel) : t({ pt: "Visite o website", en: "Visit website" })}
-          </a>
-          {secondaryLinkButton}
-        </div>
-      );
-    }
+    const unavailable = project.discontinued
+      ? t({ pt: "Descontinuado", en: "Discontinued" })
+      : project.private
+        ? t({ pt: "Privado", en: "Private" })
+        : project.placeholder
+          ? t({ pt: "Em breve", en: "Coming soon" })
+          : null;
 
     return (
-      <a
-        href="mailto:contato@fcopts.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20acesso%20ao%20projeto"
-        className={`${ctaClass} ${solidClass}`}
-      >
-        <Lock className="h-3.5 w-3.5" />
-        {t({ pt: "Solicitar acesso", en: "Request access" })}
-      </a>
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+        {project.link && !unavailable && (
+          <a href={project.link} target="_blank" rel="noopener noreferrer" className={primaryClass}>
+            {project.ctaLabel ? t(project.ctaLabel) : t({ pt: "Visitar site", en: "Visit website" })}
+            {project.onAppStores ? (
+              <span className="inline-flex items-center gap-1.5 text-violet-200">
+                <FaApple aria-hidden="true" className="h-3.5 w-3.5" />
+                <FaAndroid aria-hidden="true" className="h-3.5 w-3.5" />
+                <span className="sr-only">{t({ pt: "iOS e Android", en: "iOS and Android" })}</span>
+              </span>
+            ) : (
+              <ArrowUpRight
+                aria-hidden="true"
+                className={`${iconClass} text-violet-200 transition-transform duration-200 group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5`}
+              />
+            )}
+          </a>
+        )}
+        {project.caseStudy && (
+          <Link
+            href={lang === "en" ? `/en${project.caseStudy}` : project.caseStudy}
+            onClick={() => track("case_study_click", { project: project.title })}
+            className={project.link && !unavailable ? quietClass : primaryClass}
+          >
+            <FileText aria-hidden="true" className={`${iconClass} max-lg:hidden`} />
+            {t({ pt: "Estudo de caso", en: "Case study" })}
+          </Link>
+        )}
+        {unavailable && (
+          <span className="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 px-2.5 text-sm sm:text-[13px] text-zinc-400">
+            <Lock aria-hidden="true" className={iconClass} />
+            {unavailable}
+          </span>
+        )}
+        {project.secondaryLink && (
+          <a href={project.secondaryLink.url} target="_blank" rel="noopener noreferrer" className={quietClass}>
+            <project.secondaryLink.icon aria-hidden="true" className={iconClass} />
+            {t(project.secondaryLink.label)}
+          </a>
+        )}
+        {!project.link && !project.caseStudy && !unavailable && (
+          <a
+            href="mailto:contato@fcopts.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20acesso%20ao%20projeto"
+            className={primaryClass}
+          >
+            <Lock aria-hidden="true" className={iconClass} />
+            {t({ pt: "Solicitar acesso", en: "Request access" })}
+          </a>
+        )}
+      </div>
     );
   };
 
@@ -925,87 +764,37 @@ export default function Page() {
         <SiteHeader
           navLinks={navLinks}
           searchIndex={searchIndex}
-          cta={{ label: { pt: "Peça um orçamento", en: "Get a quote" }, href: "/trabalhe-comigo" }}
-          ctaBadge={{ pt: "Novo", en: "New" }}
         />
 
         <main id="content">
           <Hero />
 
           {/* FAIXA DE CREDIBILIDADE */}
-          <section className="border-b border-white/5 bg-zinc-900/50 py-10 sm:py-12">
+          <section className="border-b border-white/5 bg-zinc-900/50 py-6 sm:py-7">
             <div className="mx-auto max-w-6xl px-6 xs:px-7 sm:px-8 text-center">
-              <span className="mb-9 block font-mono text-[13px] font-medium uppercase tracking-[0.2em] text-zinc-500">
+              <span className="mb-5 block font-mono text-xs lg:text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-400">
                 {t({ pt: "Sistemas em produção para", en: "Systems in production for" })}
               </span>
             </div>
             <LogosMarquee />
           </section>
 
-          {/* SOBRE — bio / formação */}
-          <section
-            id="intro"
-            className="relative py-14 border-t border-white/5"
-          >
-            <div className="mx-auto max-w-3xl px-6 xs:px-7 sm:px-8 lg:px-12 text-center">
-              <motion.p
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={viewportSettings}
-                transition={{ duration: 1.1, ease: easeOut }}
-                className="mx-auto max-w-[68ch] text-white text-base sm:text-lg leading-relaxed"
-              >
-                {t({
-                  pt: "Graduado em Análise e Desenvolvimento de Sistemas pela Universidade Farias Brito, em Fortaleza. Pós Graduado em Engenharia de Software com ênfase em DevOps. Especializado em Desenvolvimento Full Stack pela Digital College. Especializado em UX/UI e design de Produtos Digitais pela EBAC.",
-                  en: "Bachelor's degree in Systems Analysis and Development from Universidade Farias Brito, in Fortaleza. Postgraduate in Software Engineering with an emphasis on DevOps. Specialized in Full Stack Development from Digital College. Specialized in UX/UI and Digital Product Design from EBAC.",
-                })}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={viewportSettings}
-                transition={{ duration: 1.1, ease: easeOut, delay: 0.15 }}
-                className="mt-8 flex items-center justify-center gap-6"
-              >
-                <a
-                  href="https://github.com/pontesneto2"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="inline-flex h-11 w-11 items-center justify-center text-zinc-400 hover:text-white hover:scale-110 transition-all duration-300"
-                >
-                  <Github className="h-6 w-6" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/fcopts"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  className="inline-flex h-11 w-11 items-center justify-center text-zinc-400 hover:text-violet-300 hover:scale-110 transition-all duration-300"
-                >
-                  <Linkedin className="h-6 w-6" />
-                </a>
-              </motion.div>
-            </div>
-          </section>
-
           {/* SOBRE - Tecnologia, Engenharia & Design */}
           <section
-            id="tech-engineering-design"
-            className="relative py-14"
+            id="intro"
+            className="relative scroll-mt-10 py-14"
           >
             <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
               <div className="relative rounded-3xl border-2 border-white/15 bg-black/70 backdrop-blur-xl overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5" />
-                <div className="relative grid md:grid-cols-2 gap-6 items-stretch">
-                  <div className="p-8 md:p-12 flex flex-col justify-center">
+                <div className="relative grid md:grid-cols-[1.4fr_1fr] lg:grid-cols-2 gap-6 items-stretch">
+                  <div className="p-6 pt-8 md:p-9 lg:p-12 flex flex-col justify-center">
                     <motion.h2
                       variants={fadeInHeading}
                       initial="hidden"
                       whileInView="show"
                       viewport={viewportSettings}
-                      className="text-[2.1rem] xs:text-[2.3rem] sm:text-[2.6rem] md:text-[3.30rem] font-black leading-tight text-white"
+                      className="text-[clamp(1.5rem,7.5vw,2.5rem)] leading-tight md:text-[2.75rem] lg:text-[3.30rem] font-black text-white"
                       style={{ fontFamily: "var(--font-space-grotesk)" }}
                     >
                       <span className="lg:whitespace-nowrap">
@@ -1023,18 +812,24 @@ export default function Page() {
                       whileInView={{ opacity: 1 }}
                       viewport={viewportSettings}
                       transition={{ duration: 1.1, ease: easeOut }}
-                      className="mt-5 max-w-[68ch] space-y-4 text-zinc-300 text-[17px] sm:text-[16px] leading-relaxed"
+                      className="mt-5 max-w-[68ch] space-y-4 text-zinc-300 text-[16px] sm:text-[15px] leading-relaxed"
                     >
                       <p>
                         {t({
-                          pt: "Atuo como Engenheiro de Software e tenho mais de 6 anos de experiência em desenvolvimento Web/Mobile, DevOps e sou entusiasta de operações UX/UI. Tenho perfil multidisciplinar e atuo na construção de soluções digitais de ponta a ponta.",
-                          en: "I work as a Software Engineer with over 6 years of experience in Web/Mobile development, DevOps, and I'm an enthusiast of UX/UI operations. I have a multidisciplinary profile and work on building end-to-end digital solutions.",
+                          pt: "Sou Engenheiro de Software com mais de 6 anos de experiência em desenvolvimento Web/Mobile e DevOps, e entusiasta de UX/UI. Tenho perfil multidisciplinar e atuo na construção de soluções digitais de ponta a ponta.",
+                          en: "I'm a Software Engineer with over 6 years of experience in Web/Mobile development and DevOps, and a UX/UI enthusiast. I have a multidisciplinary profile and work on building end-to-end digital solutions.",
                         })}
                       </p>
                       <p className={techBioExpanded ? undefined : "hidden md:block"}>
                         {t({
-                          pt: "Ao longo da minha trajetória, participei de projetos em sistemas legado para o setor público, construções de soluções digitais do zero no setor privado e experiência internacional. Toda essa trajetória me permitiu atuar em distintos produtos digitais de diferentes complexidades.",
-                          en: "Throughout my career, I've worked on legacy system projects in the public sector, built digital solutions from scratch in the private sector, and gained international experience. That journey let me work on distinct digital products of different complexities.",
+                          pt: "Ao longo da minha trajetória, trabalhei em sistemas legados do setor público, construí soluções digitais do zero no setor privado e participei de projetos internacionais. Essa experiência me permitiu atuar em produtos digitais de diferentes complexidades.",
+                          en: "Throughout my career, I've worked on legacy systems in the public sector, built digital solutions from scratch in the private sector, and taken part in international projects. That experience let me work on digital products of varying complexity.",
+                        })}
+                      </p>
+                      <p className={techBioExpanded ? undefined : "hidden md:block"}>
+                        {t({
+                          pt: "Sou graduado em Análise e Desenvolvimento de Sistemas e pós-graduado em Engenharia de Software com ênfase em DevOps, além de ter diversas especializações e cursos na área.",
+                          en: "I hold a degree in Systems Analysis and Development and a postgraduate degree in Software Engineering with an emphasis on DevOps, along with several specializations and courses in the field.",
                         })}
                       </p>
                       <button
@@ -1050,14 +845,19 @@ export default function Page() {
                     </motion.div>
                   </div>
 
-                  <div className="relative aspect-square md:aspect-auto md:min-h-full">
+                  {/* The asset is already a half MacBook: never crop it (no object-cover), and
+                      keep it flush right so the other half appears to run off the card. */}
+                  <div className="flex items-center justify-end pb-8 pl-6 md:py-12 md:pl-0">
                     <Image
                       src="/images/img-site-pn.webp"
-                      alt="Francisco Pontes — código e engenharia"
-                      fill
+                      alt={t({
+                        pt: "Metade esquerda de um MacBook Pro com código aberto no editor",
+                        en: "Left half of a MacBook Pro with code open in the editor",
+                      })}
+                      width={1200}
+                      height={1200}
                       unoptimized
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-contain md:object-cover object-center md:object-left"
+                      className="h-auto w-full max-w-[560px]"
                     />
                   </div>
                 </div>
@@ -1070,25 +870,23 @@ export default function Page() {
           {/* PROJETOS EM DESTAQUE - REDESENHADO */}
           <section
             id="projects"
-            className="relative py-14 overflow-x-hidden"
+            className="relative scroll-mt-10 py-14 overflow-x-hidden"
           >
             <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
-              <div className="mb-12 text-center md:text-left">
+              <div className="mb-5 sm:mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:gap-y-0">
                 <motion.h2
                   variants={fadeInHeading}
                   initial="hidden"
                   whileInView="show"
                   viewport={viewportSettings}
-                  className="text-[2.5rem] xs:text-[2.7rem] sm:text-[3rem] md:text-[3.7rem] font-black text-white leading-[0.95] sm:leading-normal"
+                  className="text-[clamp(1.5rem,7.5vw,2.5rem)] leading-tight md:text-[3.30rem] md:leading-normal font-black text-white"
                   style={{ fontFamily: "var(--font-space-grotesk)" }}
                 >
                   {t({ pt: "Projetos em Destaque", en: "Featured Projects" })}
                 </motion.h2>
-                <p className="mt-4 sm:mt-1 max-w-2xl mx-auto md:mx-0 text-center md:text-left text-[15px] sm:text-sm leading-relaxed text-zinc-600">
-                  {t({
-                    pt: "Portfólio composto exclusivamente por projetos públicos e autorizados, não expondo dados sensíveis, informações confidenciais ou materiais sob sigilo",
-                    en: "A portfolio made up exclusively of public, authorized projects, exposing no sensitive data, confidential information or material under NDA",
-                  })}
+                <p className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-zinc-400">
+                  <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  {t({ pt: "NÃO EXIBIDOS DADOS SENSÍVEIS", en: "SENSITIVE DATA NOT SHOWN" })}
                 </p>
               </div>
 
@@ -1098,10 +896,10 @@ export default function Page() {
                 initial="hidden"
                 whileInView="show"
                 viewport={viewportSettings}
-                className="mb-8 space-y-8"
+                className="mb-8 space-y-4"
               >
                 {projectFilters.length > 1 && (
-                  <div className="relative mb-6 sm:hidden">
+                  <div className="relative sm:hidden">
                     <label htmlFor="project-filter-select" className="sr-only">
                       {t({ pt: "Filtrar projetos", en: "Filter projects" })}
                     </label>
@@ -1131,7 +929,7 @@ export default function Page() {
                 )}
 
                 {projectFilters.length > 1 && (
-                  <div className="hidden sm:flex flex-wrap justify-center gap-2 mb-6 sm:justify-start" role="group" aria-label={t({ pt: "Filtrar projetos", en: "Filter projects" })}>
+                  <div className="hidden sm:flex flex-wrap justify-start gap-2" role="group" aria-label={t({ pt: "Filtrar projetos", en: "Filter projects" })}>
                     <button
                       type="button"
                       onClick={() => {
@@ -1140,7 +938,7 @@ export default function Page() {
                         featuredScrollRef.current?.scrollTo({ left: 0 });
                       }}
                       aria-pressed={projectFilter === null}
-                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                      className={`px-3.5 py-2 lg:px-3 lg:py-1 rounded-full text-[13px] lg:text-xs font-medium border transition-colors ${
                         projectFilter === null
                           ? "bg-gradient-to-r from-violet-600 to-fuchsia-500 border-transparent text-white"
                           : "border-white/15 text-zinc-400 hover:text-zinc-200 hover:border-white/25"
@@ -1158,7 +956,7 @@ export default function Page() {
                           featuredScrollRef.current?.scrollTo({ left: 0 });
                         }}
                         aria-pressed={projectFilter === filter.key}
-                        className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                        className={`px-3.5 py-2 lg:px-3 lg:py-1 rounded-full text-[13px] lg:text-xs font-medium border transition-colors ${
                           projectFilter === filter.key
                             ? "bg-gradient-to-r from-violet-600 to-fuchsia-500 border-transparent text-white"
                             : "border-white/15 text-zinc-400 hover:text-zinc-200 hover:border-white/25"
@@ -1173,10 +971,14 @@ export default function Page() {
                 <div
                   ref={featuredScrollRef}
                   onScroll={updateFeaturedScrollProgress}
-                  className="-mx-6 xs:-mx-7 sm:mx-0 px-6 xs:px-7 sm:px-0 flex gap-8 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory scroll-smooth pt-1 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  // Full-bleed rail: --edge is the distance from the screen edge to the page
+                  // container, so the first card lines up with the title at rest and the
+                  // cards fade out at both screen edges once scrolled.
+                  className="[--gutter:1.5rem] xs:[--gutter:1.75rem] sm:[--gutter:2rem] lg:[--gutter:3rem] [--container:80rem] 2xl:[--container:90rem] [--edge:calc(max(0px,(100vw-var(--container))/2)+var(--gutter))] [--fade:min(var(--edge),7rem)] mx-[calc(50%-50vw)] px-[var(--edge)] scroll-px-[var(--edge)] flex items-start sm:items-stretch gap-8 sm:gap-4 xl:gap-6 overflow-x-auto transition-[height] duration-300 overflow-y-hidden overscroll-x-contain snap-x snap-mandatory scroll-smooth pt-1 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                   style={{
-                    maskImage: "linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent)",
-                    WebkitMaskImage: "linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent)",
+                    height: railHeight,
+                    maskImage: "linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent)",
+                    WebkitMaskImage: "linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent)",
                   }}
                 >
                   {visibleSecondaryProjects.length === 0 && (
@@ -1185,7 +987,9 @@ export default function Page() {
                     </p>
                   )}
                   {visibleSecondaryProjects.map((project, index) => {
-                    const cta = renderProjectCta(project);
+                    const expanded = !project.caseStudy && expandedProject === project.title;
+                    const moreClass =
+                      "inline-flex min-h-[44px] w-fit items-center gap-1 text-sm lg:min-h-[36px] lg:text-[13px] font-medium text-violet-300 transition-colors hover:text-violet-200";
 
                     return (
                       <motion.article
@@ -1194,16 +998,16 @@ export default function Page() {
                         variants={fadeUpItem}
                         initial="hidden"
                         animate="show"
-                        className="card-surface-2 group snap-start shrink-0 w-full sm:w-[calc(46%-1rem)] rounded-3xl overflow-hidden flex flex-col hover:border-violet-400/20 hover:-translate-y-1 transition-all duration-300"
+                        className="card-surface-2 group snap-start shrink-0 w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[min(35rem,calc((100vw-var(--edge)-8.5rem)/3))] rounded-3xl overflow-hidden flex flex-col hover:border-violet-400/20 hover:-translate-y-1 transition-all duration-300"
                       >
-                        <div className="relative aspect-video w-full overflow-hidden bg-[#1a1425]">
+                        <div className="relative aspect-[2/1] w-full overflow-hidden bg-[#1a1425]">
                           {project.badge && (
                             <div
-                              className={`absolute -right-14 top-7 z-20 flex h-5 w-40 rotate-45 items-center justify-center pointer-events-none shadow-sm shadow-black/30 ${
+                              className={`absolute -right-[46px] top-6 z-20 flex h-5 w-40 rotate-45 items-center justify-center pointer-events-none shadow-sm shadow-black/30 ${
                                 project.badgeColor === "sky" ? "bg-sky-400" : "bg-amber-400"
                               }`}
                             >
-                              <span className="text-[8.5px] font-bold uppercase leading-none tracking-wide text-zinc-950 whitespace-nowrap">
+                              <span className="text-[10px] font-bold uppercase leading-none lg:text-[8.5px] lg:tracking-wide text-zinc-950 whitespace-nowrap">
                                 {t(project.badge)}
                               </span>
                             </div>
@@ -1214,7 +1018,7 @@ export default function Page() {
                                 src={project.thumb}
                                 alt={`${t({ pt: "Capa do projeto", en: "Project cover" })}: ${project.title}`}
                                 fill
-                                sizes="(max-width: 768px) 100vw, 50vw"
+                                sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 560px"
                                 loading="eager"
                                 className="object-cover object-center"
                               />
@@ -1223,66 +1027,81 @@ export default function Page() {
                           ) : (
                             <div className="h-full w-full bg-gradient-to-br from-violet-600/35 via-fuchsia-500/20 to-violet-900/40" />
                           )}
-                          {project.impact && (
-                            <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap justify-center gap-1.5">
-                              {project.impact.map((stat, i) => {
-                                const Icon = stat.icon;
-                                return (
-                                  <div
-                                    key={i}
-                                    className="flex items-center gap-1.5 rounded-full bg-black/80 backdrop-blur-md px-2.5 py-1 shadow-sm shadow-black/50 ring-1 ring-white/10"
-                                  >
-                                    <Icon className="h-3 w-3 text-fuchsia-300/80 shrink-0" />
-                                    <span className="text-[11px] font-semibold text-white leading-none">
-                                      {t(stat.value)}
-                                    </span>
-                                    <span className="text-[10px] text-zinc-400 leading-none whitespace-nowrap">
-                                      {t(stat.label)}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
+                          <CategoryBadge labels={project.category.map(t)} />
                         </div>
                         <div className={`relative flex-1 flex flex-col p-5 sm:p-3.5 md:p-4 overflow-hidden ${project.bgClass}`}>
                           <div className="relative flex-1 flex flex-col">
-                            <CategoryBadge labels={project.category.map(t)} compact />
-                            <h3 className="mt-2 sm:mt-0 text-lg font-bold text-white">
+                            <h3 className="text-lg sm:text-base font-bold leading-snug text-white">
                               {project.title}
                             </h3>
-                            {t(project.subtitle) && (
-                              <span className="inline-block text-[13px] text-amber-300 font-medium mt-1.5 sm:mt-1">
-                                {t(project.subtitle)}
-                              </span>
-                            )}
-                            <p className="mt-1.5 text-sm text-zinc-400 leading-relaxed">
+                            <p
+                              id={`project-text-${index}`}
+                              className={`mt-2 text-[15px] sm:text-sm text-zinc-400 leading-relaxed lg:text-[13px] xl:text-sm ${
+                                expanded ? "" : "line-clamp-2 min-h-[2lh]"
+                              }`}
+                            >
                               {t(project.blurb)}
                             </p>
-                            <div className="mt-4 sm:mt-2 border-t border-white/5" />
-                            {project.highlights && (
-                              <div className="mt-4 sm:mt-2 flex flex-wrap gap-x-5 gap-y-2 sm:gap-y-1.5">
-                                {project.highlights.map((h, i) => {
-                                  const Icon = h.icon;
-                                  return (
-                                    <div
-                                      key={i}
-                                      className="flex items-center gap-1.5 text-[13px] text-zinc-400"
-                                    >
-                                      <Icon className="h-3 w-3 text-violet-300" />
-                                      <span>{t(h.value)}</span>
-                                    </div>
-                                  );
-                                })}
+                            {project.caseStudy ? (
+                              <Link
+                                href={lang === "en" ? `/en${project.caseStudy}` : project.caseStudy}
+                                onClick={() => track("case_study_click", { project: project.title })}
+                                aria-label={`${t({ pt: "Ver mais sobre", en: "See more about" })} ${project.title}`}
+                                className={moreClass}
+                              >
+                                {t({ pt: "Ver mais", en: "See more" })}
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedProject(expanded ? null : project.title)}
+                                aria-expanded={expanded}
+                                aria-controls={`project-text-${index}`}
+                                className={moreClass}
+                              >
+                                {expanded ? t({ pt: "Ver menos", en: "See less" }) : t({ pt: "Ver mais", en: "See more" })}
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                                />
+                              </button>
+                            )}
+                            {/* No case study to hold them, so the numbers and stack open here. */}
+                            {expanded && (
+                              <div className="mb-2 mt-2 space-y-3">
+                                {project.impact && (
+                                  <ul className="flex flex-wrap gap-1.5">
+                                    {project.impact.map((stat) => {
+                                      const Icon = stat.icon;
+                                      return (
+                                        <li
+                                          key={stat.value.pt + stat.label.pt}
+                                          className="flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5 text-xs leading-none ring-1 lg:py-1 lg:text-[11px] ring-white/10"
+                                        >
+                                          <Icon aria-hidden="true" className="h-3 w-3 shrink-0 text-violet-300" />
+                                          <span className="font-semibold text-white">{t(stat.value)}</span>
+                                          {t(stat.label) && <span className="text-zinc-400">{t(stat.label)}</span>}
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+                                <div className="-ml-1 flex flex-wrap gap-1">
+                                  {project.tags.map((tag) => (
+                                    <ProjectTagIcon key={tag} tag={tag} />
+                                  ))}
+                                </div>
                               </div>
                             )}
-                            <div className="mt-4 sm:mt-2 border-t border-white/5" />
-                            <div className="mt-4 sm:mt-2 flex flex-wrap gap-2">
-                              {project.tags.map((tag) => (
-                                <ProjectTagIcon key={tag} tag={tag} />
-                              ))}
+                            <div className="mt-auto pt-3">
+                              <p className="flex items-start gap-2 border-t border-white/[0.07] pt-3 text-[13px] leading-snug text-zinc-400">
+                                <Building2 aria-hidden="true" className="mt-[3px] h-3 w-3 shrink-0 text-violet-300" />
+                                <span>
+                                  {t(project.owner.label)}: {t(project.owner.value)}
+                                </span>
+                              </p>
+                              <div className="mt-3">{renderProjectCta(project)}</div>
                             </div>
-                            <div className="mt-auto pt-4 sm:pt-2.5 flex justify-center sm:justify-start">{cta}</div>
                           </div>
                         </div>
                       </motion.article>
@@ -1290,7 +1109,7 @@ export default function Page() {
                   })}
                 </div>
 
-                <div className="mt-3">
+                <div className={featuredScrollable ? "pt-4" : "hidden"}>
                   <SegmentedProgress total={visibleSecondaryProjects.length} current={featuredCurrentIndex} />
                   <p
                     className="mt-4 text-center text-lg font-semibold leading-none tabular-nums"
@@ -1298,7 +1117,7 @@ export default function Page() {
                   >
                     {featuredCurrentIndex + 1}/{visibleSecondaryProjects.length}
                   </p>
-                  <p className="mt-2.5 text-center text-[11.5px] leading-none text-zinc-400">
+                  <p className="mt-2.5 text-center text-[13px] leading-snug text-balance lg:text-[11.5px] lg:leading-none text-zinc-400">
                     {visibleSecondaryProjects[featuredCurrentIndex]?.title}
                   </p>
                 </div>
@@ -1308,14 +1127,14 @@ export default function Page() {
           </section>
 
           {/* TRAJETÓRIA PROFISSIONAL - Discreto e Elegante */}
-          <section id="experience" className="relative py-14">
+          <section id="experience" className="relative scroll-mt-10 py-14">
             <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
               <motion.h2
                 variants={fadeInHeading}
                 initial="hidden"
                 whileInView="show"
                 viewport={viewportSettings}
-                className="text-[2.1rem] xs:text-[2.3rem] sm:text-[2.6rem] md:text-[3.30rem] font-black text-white mb-12 text-center"
+                className="text-[clamp(1.5rem,7.5vw,2.5rem)] leading-tight md:text-[3.30rem] md:leading-normal font-black text-white mb-8 md:mb-12 text-left"
                 style={{ fontFamily: "var(--font-space-grotesk)" }}
               >
                 {t({ pt: "Trajetória Profissional", en: "Professional Journey" })}
@@ -1324,113 +1143,24 @@ export default function Page() {
             </div>
           </section>
 
-          {/* RECOMENDAÇÕES + LINKEDIN - testemunhos e dia a dia lado a lado */}
+          {/* RECOMENDAÇÕES DO LINKEDIN */}
           <section id="testimonials" className="relative py-14">
             <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
-              <div className="grid md:grid-cols-2 gap-10 items-stretch">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={viewportSettings}
-                  transition={{ duration: 1.1, ease: easeOut }}
-                  className="order-2 md:order-1 relative min-w-0 rounded-3xl border border-[#0A66C2]/25 bg-gradient-to-br from-black/60 via-[#0d2236]/80 to-black/60 backdrop-blur-xl shadow-2xl overflow-hidden p-6 md:p-8"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#0A66C2]/10 via-transparent to-violet-500/5 pointer-events-none" />
-
-                  <div className="relative flex flex-col gap-6">
-                    <div>
-                      <span className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-[#0A66C2]">
-                        <Linkedin className="h-5 w-5 text-white" />
-                      </span>
-                      <h3
-                        className="mt-3 text-2xl font-bold text-white"
-                        style={{ fontFamily: "var(--font-space-grotesk)" }}
-                      >
-                        {t({ pt: "Meu dia a dia no LinkedIn", en: "My day-to-day on LinkedIn" })}
-                      </h3>
-                      <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
-                        {t({
-                          pt: "Compartilho bastidores, aprendizados e bastante conteúdo sobre Engenharia de Software, Desenvolvimento, Arquitetura e muito mais... Vamos nos conectar!",
-                          en: "I share behind-the-scenes moments, learnings and lots of content about Software Engineering, Development, Architecture and much more... Let's connect!",
-                        })}
-                      </p>
-                      <a
-                        href="https://www.linkedin.com/in/fcopts"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold w-fit bg-white text-[#0A66C2] hover:bg-zinc-100 hover:scale-[1.03] transition-all duration-200"
-                      >
-                        <Linkedin className="h-4 w-4" />
-                        {t({ pt: "Me siga no LinkedIn", en: "Follow me on LinkedIn" })}
-                      </a>
-                    </div>
-
-                    <a
-                      href="https://www.linkedin.com/posts/fcopts_softwareengineering-devops-mobiledevelopment-activity-7465484728440078336-7OyY"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group relative rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.07] hover:border-white/20 p-5 transition-all duration-300"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="relative h-11 w-11 rounded-full overflow-hidden border border-white/10 shrink-0">
-                          <Image
-                            src="/pontes-institucional.png"
-                            alt="Francisco Pontes"
-                            fill
-                            sizes="44px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">Francisco Pontes</p>
-                          <p className="text-[13px] text-zinc-400 truncate">
-                            {t({ pt: "Sr Software Engineer | Mobile Dev · 1 m", en: "Sr Software Engineer | Mobile Dev · 1 mo" })}
-                          </p>
-                        </div>
-                        <Linkedin className="h-5 w-5 text-[#4a9eea] ml-auto shrink-0" />
-                      </div>
-                      <p className="mt-4 text-sm text-zinc-300 leading-relaxed line-clamp-3">
-                        {t({
-                          pt: "Tem uma parte da engenharia de software que quase nunca aparece no print final: os testes que falharam, os debugs de madrugada, as decisões de arquitetura discutidas e refeitas várias vezes antes de chegar no resultado que todo mundo vê pronto...",
-                          en: "There's a part of software engineering that almost never shows up in the final screenshot: the failed tests, the late-night debugging, the architecture decisions discussed and reworked many times before reaching the result everyone sees finished...",
-                        })}
-                      </p>
-                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#4a9eea] group-hover:text-[#6bb3f0] transition-colors">
-                        {t({ pt: "Ver publicação completa", en: "View full post" })}
-                        <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-                      </span>
-                    </a>
-                  </div>
-                </motion.div>
-
-                <div className="order-1 md:order-2">
-                  <Testimonials />
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-center">
-                <Link
-                  href="/trabalhe-comigo#avaliacoes"
-                  className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
-                >
-                  <FcGoogle className="h-3.5 w-3.5" />
-                  {t({ pt: "Veja minhas avaliações do Google", en: "See my Google reviews" })}
-                </Link>
-              </div>
+              <Testimonials />
             </div>
           </section>
 
           {/* SOBRE MIM - Card Unificado Criativo */}
           <section
             id="about"
-            className="relative py-14"
+            className="relative scroll-mt-10 overflow-x-clip pt-14"
           >
-            <div className="mx-auto max-w-6xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
+            <div className="mx-auto max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
               <div className="relative">
-                <div className="relative z-10 grid md:grid-cols-2 gap-10 px-3 py-8 sm:p-8 md:p-12 items-center">
+                <div className="relative z-10 grid md:grid-cols-2 gap-12 pt-4 md:gap-10 md:pt-12 items-center">
                   {/* Coluna da imagem */}
                   <div className="flex items-center justify-center">
-                    <div className="relative w-full max-w-[360px] aspect-square">
+                    <div className="relative w-full max-w-[250px] xs:max-w-[280px] lg:max-w-[360px] aspect-square">
                       <div className="relative w-full h-full rounded-full p-[16px] bg-gradient-to-br from-fuchsia-500 via-purple-600 to-violet-800 shadow-[0_0_40px_rgba(147,51,234,0.3)]">
                         <div className="relative w-full h-full rounded-full overflow-hidden">
                           <Image
@@ -1504,7 +1234,7 @@ export default function Page() {
                                   repeat: Infinity,
                                   ease: "easeInOut",
                                 }}
-                                className="flex items-center justify-center text-4xl drop-shadow-lg cursor-pointer"
+                                className="flex items-center justify-center text-[28px] lg:text-4xl drop-shadow-lg cursor-pointer"
                               >
                                 {emoji}
                               </motion.span>
@@ -1529,48 +1259,39 @@ export default function Page() {
                         {lang === "pt" ? "Vamos conversar!" : "Let's talk!"}
                       </span>
                     </motion.h2>
-                    <motion.p
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={viewportSettings}
-                      transition={{ duration: 1.1, ease: easeOut, delay: 0.15 }}
-                      className="mt-0.5 mb-6 text-sm text-zinc-400"
-                    >
-                      {t({
-                        pt: "Se você tem um projeto em mente ou quer discutir oportunidades, ficarei feliz em bater um papo!",
-                        en: "If you have a project in mind or want to discuss opportunities, I'd be happy to chat!",
-                      })}
-                    </motion.p>
                     <ContactForm onSuccess={() => track("home_contact_form_submitted")} />
                   </div>
                 </div>
 
-                {/* Links sociais e currículo */}
+                {/* Links sociais: mesmo respiro acima (form) e abaixo (rodapé) */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={viewportSettings}
                   transition={{ duration: 1.1, ease: easeOut }}
-                  className="relative z-10 flex flex-wrap items-center justify-center gap-4 px-8 md:px-12 pb-8 md:pb-12"
+                  className="relative z-10 flex items-center justify-center gap-5 py-14 md:py-16"
                 >
-                  <a
-                    href="https://github.com/pontesneto2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                    className="h-11 w-11 rounded-full bg-white/5 hover:bg-fuchsia-500/10 border border-white/5 hover:border-fuchsia-400/40 flex items-center justify-center text-zinc-300 hover:text-fuchsia-300 transition-all"
-                  >
-                    <Github className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/in/fcopts"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    className="h-11 w-11 rounded-full bg-white/5 hover:bg-fuchsia-500/10 border border-white/5 hover:border-fuchsia-400/40 flex items-center justify-center text-zinc-300 hover:text-fuchsia-300 transition-all"
-                  >
-                    <Linkedin className="h-5 w-5" />
-                  </a>
+                  {SOCIAL_LINKS.map(({ href, label, hint, icon: Icon, iconClass }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t(hint)}
+                      className="group relative flex h-14 w-14 items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className={`h-10 w-10 transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none ${iconClass}`}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#141418] px-2.5 py-1.5 text-[13px] font-semibold leading-snug text-zinc-100 opacity-0 shadow-xl shadow-black/40 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      >
+                        {t(hint)}
+                      </span>
+                    </a>
+                  ))}
                 </motion.div>
               </div>
             </div>

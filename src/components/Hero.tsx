@@ -189,18 +189,18 @@ export default function Hero() {
     lang === "pt"
       ? [
           { text: "Engenheiro de software em " },
-          { text: "Fortaleza, Brasil", bold: true },
+          { text: "Fortaleza,\u00a0Brasil", bold: true },
           { text: "." },
         ]
       : [
           { text: "Software engineer based in " },
-          { text: "Fortaleza, Brazil", bold: true },
+          { text: "Fortaleza,\u00a0Brazil", bold: true },
           { text: "." },
         ];
 
   return (
     <section
-      className="relative min-h-screen lg:h-screen flex flex-col lg:flex-row lg:items-center overflow-hidden"
+      className="relative min-h-[calc(100svh-4.25rem)] lg:min-h-[560px] lg:h-[calc(100svh-4rem)] flex flex-col lg:flex-row lg:items-center overflow-hidden"
       style={{
         background:
           "radial-gradient(135% 130% at 50% 0%, #141019 0%, #0c0b0f 52%, #08070a 100%)",
@@ -246,9 +246,9 @@ export default function Hero() {
 
       <FloatingTechIcons />
 
-      <div className="magenta-glow relative z-10 mx-auto w-full max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12">
+      <div className="magenta-glow relative z-10 mx-auto w-full max-w-7xl px-6 xs:px-7 sm:px-8 lg:px-12 2xl:max-w-8xl">
         {/* Conteúdo de texto — alinhado à esquerda em todas as larguras; desktop centraliza na vertical */}
-        <div className="w-full pt-24 sm:pt-28 lg:pt-0 lg:max-w-[560px] text-left">
+        <div className="w-full pt-16 sm:pt-24 lg:pt-0 lg:max-w-[560px] text-left">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -268,7 +268,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.26, ease: easeOut }}
-            className="mt-3 whitespace-normal lowercase text-[4rem] xs:text-[4.3rem] sm:text-[clamp(4rem,7vw+1rem,6.5rem)]"
+            className="mt-3 whitespace-normal lowercase text-[min(16.4vw,4rem)] xs:text-[4.3rem] sm:text-[clamp(4rem,7vw+1rem,6.5rem)]"
             style={{
               fontFamily: "var(--font-jetbrains-mono)",
               fontWeight: 800,
@@ -297,7 +297,7 @@ export default function Hero() {
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, delay: 0.15, ease: easeOut }}
-        className="relative z-10 mt-6 lg:mt-0 flex-1 lg:flex-none min-h-[260px] w-full lg:absolute lg:bottom-0 lg:right-0 lg:top-auto lg:aspect-[866/1152] lg:h-auto lg:max-h-[88vh] lg:w-[min(46vw,640px)]"
+        className="relative z-10 mt-6 lg:mt-0 flex-1 lg:flex-none min-h-[260px] w-full lg:absolute lg:bottom-0 lg:right-0 lg:top-auto lg:aspect-[866/1152] lg:h-auto lg:max-h-[92%] lg:w-[min(46vw,640px)]"
       >
         <div className="absolute inset-0 mx-auto w-full max-w-[420px] sm:max-w-[480px] lg:mx-0 lg:max-w-none">
           <Image
@@ -322,7 +322,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.6, duration: 0.8 }}
-        className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 hidden sm:inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-300 transition-colors text-sm"
+        className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 hidden lg:inline-flex items-center gap-2 text-zinc-400 hover:text-zinc-200 transition-colors text-sm"
         aria-label={t({ pt: "Role para explorar", en: "Scroll to explore" })}
       >
         {t({ pt: "Role para explorar", en: "Scroll to explore" })}

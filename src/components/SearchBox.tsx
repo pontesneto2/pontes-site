@@ -52,7 +52,7 @@ export default function SearchBox({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t({ pt: "Buscar no site...", en: "Search the site..." })}
-            className="w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-base text-zinc-200 placeholder:text-zinc-500 outline-none focus:border-violet-400/50"
+            className="w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2 text-base text-zinc-200 placeholder:text-zinc-400 outline-none focus:border-violet-400/50"
           />
           {searchQuery.trim().length > 0 && (
             <div className="mt-2 max-h-64 overflow-y-auto flex flex-col gap-0.5">
@@ -65,13 +65,13 @@ export default function SearchBox({
                     className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/5 transition-colors"
                   >
                     <span className="truncate">{r.label}</span>
-                    <span className="text-[13px] uppercase tracking-wide text-zinc-500 shrink-0">
+                    <span className="text-[13px] uppercase tracking-wide text-zinc-400 shrink-0">
                       {t(r.group)}
                     </span>
                   </button>
                 ))
               ) : (
-                <p className="px-3 py-2 text-xs text-zinc-500">
+                <p className="px-3 py-2 text-xs text-zinc-400">
                   {t({ pt: "Nada encontrado", en: "No results" })}
                 </p>
               )}

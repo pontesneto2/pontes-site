@@ -3,14 +3,18 @@
 import ClickableImage from "@/components/case/ClickableImage";
 import CaseHero from "@/components/case/CaseHero";
 import CaseContent from "@/components/case/CaseContent";
+import DiagramScroll from "@/components/case/DiagramScroll";
 import CaseCTA from "@/components/case/CaseCTA";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { getCaseStudy } from "@/lib/case-studies";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 /* ═══════════════════════════════════════════
    DADOS DO ESTUDO DE CASO — SECAF (SDA Ceará)
    ═══════════════════════════════════════════ */
+
+const facts = getCaseStudy("secaf");
 
 const heroData = {
   title: {
@@ -21,27 +25,24 @@ const heroData = {
     pt: "Sistema Estadual de Cadastro de Agricultores Familiares, Empreendedores e Cooperativas",
     en: "State Registry System for Family Farmers, Entrepreneurs and Cooperatives",
   },
-  description: {
-    pt: "Sistema desenvolvido para a Secretaria do Desenvolvimento Agrário do Ceará (SDA) para cadastrar agricultores familiares, empreendedores individuais e cooperativas, e para operar o fluxo de editais, cotações e propostas que sustenta a Política Estadual de Aquisição de Alimentos da Agricultura Familiar — com mais de 20 mil produtores cadastrados.",
-    en: "System built for the State Agrarian Development Secretariat of Ceará (SDA) to register family farmers, individual entrepreneurs and cooperatives, and to run the notice, quotation and proposal flow behind the State Family Farming Food Acquisition Policy — with over 20,000 registered producers.",
-  },
-  tags: ["Git", "Docker", ".NET", "C#", "PHP", "Angular"],
+  description: facts.description,
+  metrics: facts.metrics,
 };
 
 const summaryData: Array<{ label: Bilingual; value: Bilingual }> = [
   { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "Sistema Web + Admin", en: "Web + Admin System" } },
   { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Analista de Sistemas / Full-Stack", en: "Systems Analyst / Full-Stack" } },
-  { label: { pt: "Idealizador", en: "Idealized by" }, value: { pt: "Governo do Ceará (SDA)", en: "Government of Ceará (SDA)" } },
+  facts.owner,
+  { label: { pt: "Plataformas", en: "Platforms" }, value: { pt: "Web + PWA", en: "Web + PWA" } },
   { label: { pt: "Status", en: "Status" }, value: { pt: "Em produção", en: "In production" } },
   { label: { pt: "Duração", en: "Duration" }, value: { pt: "14 meses de produção", en: "14 months in production" } },
-  { label: { pt: "Cobertura", en: "Coverage" }, value: { pt: "20.000+ produtores cadastrados", en: "20,000+ registered producers" } },
 ];
 
 const challengesData = {
   title: { pt: "Principais Desafios Enfrentados", en: "Key Challenges Faced" },
   intro: {
-    pt: "O SECAF precisava sustentar, no mesmo sistema, o cadastro formal de milhares de produtores e cooperativas e o fluxo operacional de cotações que decide, na prática, quem fornece alimentos para os programas do estado.",
-    en: "SECAF had to support, in the same system, the formal registration of thousands of producers and cooperatives, and the operational quotation flow that, in practice, decides who supplies food for the state's programs.",
+    pt: "O SECAF precisava sustentar, no mesmo sistema, o cadastro formal de milhares de produtores e cooperativas e o fluxo de cotações que define quem fornece alimentos para os programas do estado.",
+    en: "SECAF had to support, in the same system, the formal registration of thousands of producers and cooperatives and the quotation flow that defines who supplies food for the state's programs.",
   },
   items: [
     {
@@ -49,8 +50,8 @@ const challengesData = {
       en: "Modeling a single registry for individual farmers, entrepreneurs and cooperatives, each profile with its own validation and documentation rules",
     },
     {
-      pt: "Estruturar o fluxo edital → abertura de cotação → proposta individual/coletiva mantendo consistência de status e valores por cooperativa",
-      en: "Structuring the notice → quotation opening → individual/collective proposal flow while keeping status and amounts consistent per cooperative",
+      pt: "Estruturar o fluxo de edital, abertura de cotação e proposta individual ou coletiva, mantendo status e valores consistentes por cooperativa",
+      en: "Structuring the flow from notice to quotation opening to individual or collective proposal, keeping status and amounts consistent per cooperative",
     },
     {
       pt: "Garantir que o cadastro de produtores alimentasse o módulo Ceará Sem Fome sem duplicar dados ou abrir brechas de inconsistência",
@@ -60,15 +61,11 @@ const challengesData = {
 };
 
 const kpisData: Array<{ text: Bilingual }> = [
-  { text: { pt: "20.000+ produtores cadastrados no sistema", en: "20,000+ producers registered in the system" } },
-  { text: { pt: "99,6% de uptime em produção", en: "99.6% uptime in production" } },
-  { text: { pt: "14 meses de operação contínua em produção", en: "14 months of continuous production operation" } },
   { text: { pt: "Fluxo completo de cotação: edital, abertura, proposta individual e coletiva", en: "Full quotation flow: notice, opening, individual and collective proposal" } },
   { text: { pt: "Integração direta com o programa Ceará Sem Fome", en: "Direct integration with the Ceará Sem Fome program" } },
-  { text: { pt: "Ambiente containerizado com Docker, versionado via Git", en: "Containerized environment with Docker, version-controlled via Git" } },
+  { text: { pt: "Regras de validação em .NET/C#, isoladas dos painéis de operação", en: "Validation rules in .NET/C#, isolated from the operational panels" } },
+  { text: { pt: "Ambiente containerizado com Docker, versionado em Git", en: "Containerized environment with Docker, version-controlled in Git" } },
 ];
-
-const stackData = [".NET", "C#", "PHP", "Angular", "Docker", "Git"];
 
 /* ═══════════════════════════════════════════
    DIAGRAMA DE ARQUITETURA (SVG inline, bilíngue)
@@ -77,7 +74,8 @@ const stackData = [".NET", "C#", "PHP", "Angular", "Docker", "Git"];
 function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <svg viewBox="0 0 820 480" className="w-full h-auto" role="img" aria-label="Diagrama da arquitetura do SECAF">
+    <DiagramScroll>
+    <svg viewBox="0 0 820 480" className="w-full h-auto" role="img" aria-label={tr(lang, { pt: "Diagrama da arquitetura do SECAF", en: "SECAF architecture diagram" })}>
       <defs>
         <marker id="secaf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" />
@@ -99,7 +97,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       {/* Fronteira do container Docker */}
       <rect x="200" y="74" width="604" height="330" rx="16" fill="none" stroke="rgba(139,92,246,0.35)" strokeDasharray="5 5" />
-      <text x="216" y="68" fontSize="9.5" fill="#a78bfa" letterSpacing="0.08em">AMBIENTE CONTAINERIZADO · DOCKER</text>
+      <text x="216" y="68" fontSize="9.5" fill="#a78bfa" letterSpacing="0.08em">{t({ pt: "AMBIENTE DOCKER", en: "DOCKER ENVIRONMENT" })}</text>
 
       {/* Cliente */}
       <rect x="8" y="180" width="152" height="64" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
@@ -173,7 +171,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       {/* Fluxo de dados — pills */}
       <text x="24" y="422" fontSize="8.5" fill="#71717a" letterSpacing="0.08em">
-        {t({ pt: "FLUXO DE DADOS — DO CADASTRO À PROPOSTA VENCEDORA", en: "DATA FLOW — FROM REGISTRATION TO WINNING PROPOSAL" })}
+        {t({ pt: "FLUXO DE DADOS: DO CADASTRO À PROPOSTA VENCEDORA", en: "DATA FLOW: FROM REGISTRATION TO WINNING PROPOSAL" })}
       </text>
       {[
         { x: 24, w: 158, label: t({ pt: "Cadastro validado", en: "Validated registry" }) },
@@ -190,6 +188,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         </g>
       ))}
     </svg>
+    </DiagramScroll>
   );
 }
 
@@ -205,13 +204,13 @@ function ShowcaseHero() {
       <div className="relative overflow-hidden border border-white/10">
         <ClickableImage
           src="/images/capa-secaff.png"
-          alt="Sistema SECAF — Secretaria do Desenvolvimento Agrário do Ceará"
+          alt={{ pt: "Sistema SECAF, da Secretaria do Desenvolvimento Agrário do Ceará", en: "SECAF system, by Ceará's State Agrarian Development Secretariat" }}
           sizes="(max-width: 1024px) 100vw, 1024px"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
         <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
             {t({ pt: "SECAF · sistema de cadastro", en: "SECAF · registry system" })}
           </span>
@@ -228,7 +227,7 @@ function DesktopShot({
   aspectRatio = "3/2",
 }: {
   src: string;
-  alt: string;
+  alt: string | Bilingual;
   caption: Bilingual;
   aspectRatio?: string;
 }) {
@@ -238,7 +237,7 @@ function DesktopShot({
       <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-xl shadow-black/40">
         <ClickableImage src={src} alt={alt} sizes="(max-width: 1024px) 100vw, 700px" aspectRatio={aspectRatio} />
       </div>
-      <p className="mt-3 text-center text-xs text-zinc-500">{tr(lang, caption)}</p>
+      <p className="mt-3 text-center text-xs text-zinc-400">{tr(lang, caption)}</p>
     </div>
   );
 }
@@ -252,28 +251,28 @@ function useSectionsData(lang: "pt" | "en") {
 
   return [
     {
-      title: { pt: "Contexto e Propósito", en: "Context and Purpose" },
+      title: { pt: "Contexto e Escopo", en: "Context and Scope" },
       children: (
         <>
           <p>
             {t({
-              pt: "O SECAF (Sistema Estadual de Cadastro de Agricultores Familiares, Empreendedores Individuais e Empreendimentos Representativos) é o cadastro oficial que a Secretaria do Desenvolvimento Agrário do Ceará (SDA) usa, via Coordenadoria de Desenvolvimento Territorial, Cooperativismo, Comercialização e Economia Solidária (Codece), para formalizar a origem dos produtos da agricultura familiar cearense. É o instrumento de base da Política Estadual de Aquisição de Alimentos da Agricultura Familiar, regida pela Lei nº 15.910/2015, e o cadastro que alimenta programas de compra institucional de alimentos, como o Ceará Sem Fome.",
-              en: "SECAF (State Registry System for Family Farmers, Individual Entrepreneurs and Representative Enterprises) is the official registry the State Agrarian Development Secretariat of Ceará (SDA) uses, through the Territorial Development, Cooperativism, Commercialization and Solidarity Economy Coordination (Codece), to formalize the origin of Ceará's family-farming products. It's the base instrument of the State Family Farming Food Acquisition Policy, governed by State Law 15,910/2015, and the registry that feeds institutional food-purchase programs such as Ceará Sem Fome.",
+              pt: "O SECAF (Sistema Estadual de Cadastro de Agricultores Familiares, Empreendedores Individuais e Empreendimentos Representativos) é o cadastro oficial que a Secretaria do Desenvolvimento Agrário do Ceará (SDA) usa para formalizar a origem dos produtos da agricultura familiar cearense. A operação fica com a Coordenadoria de Desenvolvimento Territorial, Cooperativismo, Comercialização e Economia Solidária (Codece). O cadastro é o instrumento de base da Política Estadual de Aquisição de Alimentos da Agricultura Familiar, regida pela Lei nº 15.910/2015, e alimenta programas de compra institucional como o Ceará Sem Fome.",
+              en: "SECAF (State Registry System for Family Farmers, Individual Entrepreneurs and Representative Enterprises) is the official registry Ceará's State Agrarian Development Secretariat (SDA) uses to formalize the origin of the state's family-farming products. It is run by the Coordination of Territorial Development, Cooperativism, Commercialization and Solidarity Economy (Codece). The registry is the base instrument of the State Family Farming Food Acquisition Policy, governed by State Law No. 15.910/2015, and feeds institutional purchase programs such as Ceará Sem Fome.",
             })}
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-start mt-6">
             <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-              <h4 className="text-sm font-semibold text-white mb-3">
+              <h3 className="text-sm font-semibold text-white mb-3">
                 {t({ pt: "Módulos do sistema", en: "System modules" })}
-              </h4>
+              </h3>
               <ul className="space-y-2">
                 {[
-                  { pt: "Cadastros — agricultores individuais, empreendedores e cooperativas/associações", en: "Registrations — individual farmers, entrepreneurs and cooperatives/associations" },
-                  { pt: "Projeto de Venda — vínculo do produtor com editais e cotações abertas", en: "Sales Project — linking the producer to open notices and quotations" },
-                  { pt: "Ceará Sem Fome — módulo de compra institucional de alimentos", en: "Ceará Sem Fome — institutional food-purchase module" },
-                  { pt: "Central das Cooperativas — visão consolidada por entidade e unidade gerenciadora", en: "Cooperative Hub — consolidated view by entity and managing unit" },
-                  { pt: "Relatórios e Mensagens — acompanhamento e comunicação com produtores e cooperativas", en: "Reports and Messages — tracking and communication with producers and cooperatives" },
+                  { pt: "Cadastros: agricultores individuais, empreendedores e cooperativas/associações", en: "Registrations: individual farmers, entrepreneurs and cooperatives/associations" },
+                  { pt: "Projeto de Venda: vínculo do produtor com editais e cotações abertas", en: "Sales Project: linking the producer to open notices and quotations" },
+                  { pt: "Ceará Sem Fome: módulo de compra institucional de alimentos", en: "Ceará Sem Fome: institutional food-purchase module" },
+                  { pt: "Central das Cooperativas: visão consolidada por entidade e unidade gerenciadora", en: "Cooperative Hub: consolidated view by entity and managing unit" },
+                  { pt: "Relatórios e Mensagens: acompanhamento e comunicação com produtores e cooperativas", en: "Reports and Messages: tracking and communication with producers and cooperatives" },
                 ].map((item) => (
                   <li key={item.pt} className="flex items-start gap-3 text-sm text-zinc-300">
                     <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
@@ -285,7 +284,7 @@ function useSectionsData(lang: "pt" | "en") {
 
             <DesktopShot
               src="/images/secaf-estudo-caso-listagem.png"
-              alt="Grade de Abertura de Cotação no SECAF, com listagem, colunas e ações configuráveis"
+              alt={{ pt: "Grade de Abertura de Cotação no SECAF, com listagem, colunas e ações configuráveis", en: "SECAF Quotation Opening grid, with configurable listing, columns and actions" }}
               caption={{ pt: "Módulo de Cotações: listagem de cotações abertas, com busca, colunas e exportação", en: "Quotations module: open quotations listing, with search, columns and export" }}
             />
           </div>
@@ -298,22 +297,22 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "O núcleo operacional do SECAF é o fluxo que liga uma demanda de compra a uma entrega real de alimentos. Um edital abre uma cotação vinculada a uma unidade demandante, com cronograma de entrega definido. A partir daí, produtores e cooperativas cadastrados respondem com uma Proposta Individual ou uma Proposta Coletiva — esta última agrupando os lances de várias entidades sob a mesma cotação e unidade gerenciadora, cada uma com CNPJ, valor proposto e situação (Enviado, Em Aberto, Reprovado) rastreados individualmente.",
-              en: "SECAF's operational core is the flow that connects a purchase demand to an actual food delivery. A notice opens a quotation linked to a demanding unit, with a defined delivery schedule. From there, registered producers and cooperatives respond with an Individual Proposal or a Collective Proposal — the latter grouping bids from several entities under the same quotation and managing unit, each with a CNPJ, proposed amount and status (Sent, Open, Rejected) tracked individually.",
+              pt: "O núcleo operacional do SECAF liga uma demanda de compra a uma entrega de alimentos. Um edital abre uma cotação vinculada a uma unidade demandante, com cronograma de entrega definido. Produtores e cooperativas cadastrados respondem com uma Proposta Individual ou uma Proposta Coletiva. A coletiva agrupa os lances de várias entidades sob a mesma cotação e unidade gerenciadora, e o sistema acompanha CNPJ, valor proposto e situação (Enviado, Em Aberto, Reprovado) de cada uma.",
+              en: "SECAF's operational core connects a purchase demand to a food delivery. A notice opens a quotation linked to a demanding unit, with a defined delivery schedule. Registered producers and cooperatives respond with an Individual Proposal or a Collective Proposal. The collective one groups bids from several entities under the same quotation and managing unit, and the system tracks the CNPJ, proposed amount and status (Sent, Open, Rejected) of each.",
             })}
           </p>
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 items-center">
             <DesktopShot
               src="/images/secaf-estudo-caso-cotacao.png"
-              alt="Detalhe de uma cotação individual no módulo Abertura de Cotação do SECAF"
+              alt={{ pt: "Detalhe de uma cotação individual no módulo Abertura de Cotação do SECAF", en: "Detail of an individual quotation in SECAF's Quotation Opening module" }}
               caption={{ pt: "Abertura de Cotação: unidade demandante, prazos e cronograma de entrega de uma cotação", en: "Quotation Opening: demanding unit, deadlines and delivery schedule for a quotation" }}
             />
             <div>
               <p>
                 {t({
-                  pt: "Cada cotação carrega os dados que definem a janela de fornecimento — unidade demandante, data inicial e final, cronograma de entrega e município — e é a partir dela que o restante do fluxo se organiza, incluindo o histórico de propostas recebidas e a situação de cada uma.",
-                  en: "Each quotation carries the data that defines the supply window — demanding unit, start and end dates, delivery schedule and municipality — and it's from there that the rest of the flow is organized, including the history of proposals received and each one's status.",
+                  pt: "Cada cotação carrega os dados da janela de fornecimento: unidade demandante, data inicial e final, cronograma de entrega e município. O restante do fluxo se organiza a partir dela, incluindo o histórico de propostas recebidas e a situação de cada uma.",
+                  en: "Each quotation carries the supply window data: demanding unit, start and end dates, delivery schedule and municipality. The rest of the flow is organized around it, including the history of proposals received and the status of each one.",
                 })}
               </p>
             </div>
@@ -322,20 +321,20 @@ function useSectionsData(lang: "pt" | "en") {
           <div className="mt-8">
             <p>
               {t({
-                pt: "Na Proposta Coletiva, o sistema agrupa as propostas por cotação e por unidade gerenciadora — normalmente uma associação ou instituto que representa um conjunto de cooperativas — deixando visível, lado a lado, o valor proposto e a situação de cada entidade participante. É esse agrupamento que dá à secretaria a visão gerencial de quantas cooperativas estão disputando cada cotação e em que estágio cada proposta está.",
-                en: "In the Collective Proposal, the system groups proposals by quotation and by managing unit — usually an association or institute representing a group of cooperatives — showing, side by side, the proposed amount and status of each participating entity. This grouping is what gives the Secretariat the management view of how many cooperatives are competing for each quotation and what stage each proposal is at.",
+                pt: "Na Proposta Coletiva, as propostas são agrupadas por cotação e por unidade gerenciadora, normalmente uma associação ou instituto que representa um conjunto de cooperativas. O valor proposto e a situação de cada entidade aparecem lado a lado, e a secretaria vê quantas cooperativas disputam cada cotação e em que estágio está cada proposta.",
+                en: "In the Collective Proposal, proposals are grouped by quotation and by managing unit, usually an association or institute representing a set of cooperatives. Each entity's proposed amount and status appear side by side, so the Secretariat can see how many cooperatives are competing for each quotation and what stage each proposal is at.",
               })}
             </p>
             <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-4 sm:p-6">
               <DesktopShot
                 src="/images/secaf-estudo-caso-propostas.png"
-                alt="Grade de Proposta Coletiva agrupada por cotação e unidade gerenciadora, com valor e situação de cada entidade"
+                alt={{ pt: "Grade de Proposta Coletiva agrupada por cotação e unidade gerenciadora, com valor e situação de cada entidade", en: "Collective Proposal grid grouped by quotation and managing unit, with each entity's amount and status" }}
                 caption={{ pt: "Proposta Coletiva: propostas agrupadas por cotação e unidade gerenciadora, com valor e situação por entidade", en: "Collective Proposal: proposals grouped by quotation and managing unit, with amount and status per entity" }}
               />
             </div>
           </div>
 
-          <p className="mt-6 text-xs text-zinc-500 italic">
+          <p className="mt-6 text-xs text-zinc-400 italic">
             {t({
               pt: "Alguns valores exibidos nas imagens deste estudo de caso foram ocultados por confidencialidade dos dados da secretaria.",
               en: "Some figures shown in this case study's images were hidden due to the confidentiality of the Secretariat's data.",
@@ -345,7 +344,7 @@ function useSectionsData(lang: "pt" | "en") {
       ),
     },
     {
-      title: { pt: "Arquitetura e Stack", en: "Architecture and Stack" },
+      title: { pt: "Arquitetura e Infraestrutura", en: "Architecture and Infrastructure" },
       children: (
         <>
           <p>
@@ -359,14 +358,14 @@ function useSectionsData(lang: "pt" | "en") {
             {[
               {
                 title: { pt: "Núcleo de regras isolado", en: "Isolated rules core" },
-                desc: { pt: "O cadastro e a validação vivem no núcleo .NET/C#, separados dos painéis PHP de operação — a regra de elegibilidade é a mesma para qualquer tela.", en: "Registration and validation live in the .NET/C# core, separate from the PHP operational panels — the eligibility rule is the same across every screen." },
+                desc: { pt: "O cadastro e a validação vivem no núcleo .NET/C#, separados dos painéis PHP de operação. A regra de elegibilidade é a mesma para qualquer tela.", en: "Registration and validation live in the .NET/C# core, separate from the PHP operational panels. The eligibility rule is the same for every screen." },
               },
               {
                 title: { pt: "Cadastro validado por perfil", en: "Registry validated per profile" },
                 desc: { pt: "Documentação e elegibilidade distintas para agricultor individual, empreendedor e cooperativa, cada uma com suas exigências de CNPJ/CPF.", en: "Distinct documentation and eligibility for individual farmer, entrepreneur and cooperative, each with its own CNPJ/CPF requirements." },
               },
               {
-                title: { pt: "Fluxo edital → cotação → proposta", en: "Notice → quotation → proposal flow" },
+                title: { pt: "Fluxo de edital a proposta", en: "From notice to proposal" },
                 desc: { pt: "Uma máquina de estados mantém a consistência entre edital, abertura de cotação e proposta, sem valores órfãos entre as etapas.", en: "A state machine keeps notice, quotation opening and proposal consistent, with no orphan amounts between steps." },
               },
               {
@@ -379,11 +378,11 @@ function useSectionsData(lang: "pt" | "en") {
               },
               {
                 title: { pt: "Ambientes padronizados", en: "Standardized environments" },
-                desc: { pt: "Docker isolando dev e produção, versionado via Git — o mesmo padrão de infraestrutura dos demais sistemas da SDA.", en: "Docker isolating dev and production, version-controlled via Git — the same infrastructure pattern as SDA's other systems." },
+                desc: { pt: "O Docker isola desenvolvimento e produção, com versionamento em Git, no mesmo padrão de infraestrutura dos demais sistemas da SDA.", en: "Docker isolates development and production, with version control in Git, following the same infrastructure pattern as SDA's other systems." },
               },
             ].map((card) => (
               <div key={card.title.pt} className="group rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300">
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -391,7 +390,7 @@ function useSectionsData(lang: "pt" | "en") {
 
           <div className="mt-8 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6 overflow-x-auto">
             <ArchitectureDiagram lang={lang} />
-            <p className="mt-4 text-center text-xs text-zinc-500">
+            <p className="mt-4 text-center text-xs text-zinc-400">
               {t({
                 pt: "Arquitetura em alto nível: painéis PHP de editais/cotações/propostas sobre um núcleo de cadastro .NET/C#, com o cadastro alimentando a Compra Institucional e o Ceará Sem Fome, tudo containerizado.",
                 en: "High-level architecture: PHP notice/quotation/proposal panels over a .NET/C# registry core, with the registry feeding Institutional Purchase and Ceará Sem Fome, all containerized.",
@@ -407,7 +406,7 @@ function useSectionsData(lang: "pt" | "en") {
                   Alimentos da Agricultura Familiar</span> (Lei nº 15.910/2015), que obriga ao menos{" "}
                   <span className="font-semibold text-violet-50">30% das compras públicas de alimentos</span> a virem da
                   agricultura familiar. Cada cadastro e cada proposta no sistema decide, na prática, quem fornece
-                  alimento ao estado — por isso a validação de origem e a integridade das propostas foram tratadas com
+                  alimento ao estado. Por isso a validação de origem e a integridade das propostas foram tratadas com
                   rigor de processo de compra pública.
                 </>
               ) : (
@@ -416,7 +415,7 @@ function useSectionsData(lang: "pt" | "en") {
                   Acquisition Policy</span> (Law 15,910/2015), which requires at least{" "}
                   <span className="font-semibold text-violet-50">30% of public food purchases</span> to come from family
                   farming. Every registration and proposal in the system decides, in practice, who supplies food to the
-                  state — which is why origin validation and proposal integrity were handled with the rigor of a public
+                  state. That is why origin validation and proposal integrity were handled with the rigor of a public
                   procurement process.
                 </>
               )}
@@ -427,20 +426,21 @@ function useSectionsData(lang: "pt" | "en") {
     },
     {
       title: { pt: "Impacto do Projeto", en: "Project Impact" },
+      kind: "impact" as const,
       children: (
         <>
           <p>
             {t({
-              pt: "O SECAF hoje sustenta mais de 20 mil produtores cadastrados e o fluxo de cotações que decide, na prática, quais cooperativas fornecem alimentos para os programas da secretaria, com 99,6% de uptime em 14 meses de produção. É o cadastro que garante a rastreabilidade de origem exigida pela Política Estadual de Aquisição de Alimentos da Agricultura Familiar, do primeiro cadastro do produtor até a proposta vencedora de uma cotação.",
-              en: "SECAF today sustains over 20,000 registered producers and the quotation flow that decides, in practice, which cooperatives supply food for the Secretariat's programs, with 99.6% uptime across 14 months in production. It's the registry that guarantees the origin traceability required by the State Family Farming Food Acquisition Policy, from a producer's first registration through to a quotation's winning proposal.",
+              pt: "O SECAF sustenta mais de 20 mil produtores cadastrados e o fluxo de cotações que define quais cooperativas fornecem alimentos para os programas da secretaria, com 99,6% de uptime em 14 meses de produção. O cadastro garante a rastreabilidade de origem exigida pela política estadual, do registro do produtor até a proposta vencedora de uma cotação.",
+              en: "SECAF sustains over 20,000 registered producers and the quotation flow that defines which cooperatives supply food for the Secretariat's programs, with 99.6% uptime across 14 months in production. The registry guarantees the origin traceability required by the state policy, from the producer's registration to a quotation's winning proposal.",
             })}
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "O SECAF me colocou em contato direto com a ponta final de uma política pública: cada cadastro e cada proposta no sistema representa um produtor ou uma cooperativa tentando vender sua produção para o estado. Manter esse fluxo — do cadastro validado até a abertura e o julgamento de cada cotação — estável e confiável para 20 mil produtores foi um dos trabalhos que mais exigiu rigor de mim como desenvolvedor sênior, entre cadastro, regras de negócio e a operação diária das equipes da secretaria.",
-                en: "SECAF put me in direct contact with the last mile of a public policy: every registration and every proposal in the system represents a producer or cooperative trying to sell their production to the state. Keeping that flow — from validated registration through to the opening and judgment of each quotation — stable and reliable for 20,000 producers was one of the projects that most demanded rigor from me as a senior developer, across registration, business rules and the Secretariat teams' daily operation.",
+                pt: "Cada cadastro e cada proposta no SECAF representa um produtor ou uma cooperativa tentando vender sua produção para o estado. Manter esse fluxo estável para 20 mil produtores, do cadastro validado até o julgamento de cada cotação, foi um dos trabalhos que mais exigiram rigor de mim como desenvolvedor.",
+                en: "Every registration and every proposal in SECAF represents a producer or cooperative trying to sell their production to the state. Keeping that flow stable for 20,000 producers, from validated registration to the judging of each quotation, was one of the projects that demanded the most rigor from me as a developer.",
               })}
             </p>
           </div>
@@ -472,14 +472,10 @@ export default function SecafCasePage() {
         {/* ── CONTEÚDO ── */}
         <CaseContent
           summary={summaryData}
-          intro={{
-            pt: "O SECAF é o cadastro estadual que formaliza produtores, empreendedores e cooperativas da agricultura familiar do Ceará e opera o fluxo de editais, cotações e propostas que sustenta a Política Estadual de Aquisição de Alimentos da Agricultura Familiar, com mais de 20 mil produtores cadastrados.",
-            en: "SECAF is the state registry that formalizes producers, entrepreneurs and cooperatives in Ceará's family farming sector and runs the notice, quotation and proposal flow behind the State Family Farming Food Acquisition Policy, with over 20,000 registered producers.",
-          }}
           sections={sectionsData}
           challenges={challengesData}
           kpis={kpisData}
-          stack={stackData}
+          stack={facts.stack}
         />
 
         {/* ── CTA ── */}

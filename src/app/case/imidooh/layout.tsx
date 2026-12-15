@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         url: "/logo-dooh.png",
         width: 1200,
         height: 630,
-        alt: "iMidooh — Gerenciamento de Mídia DOOH",
+        alt: "iMidooh: Gerenciamento de Mídia DOOH",
       },
     ],
   },
@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/logo-dooh.png"
         datePublished="2026-02-20"
-        dateModified="2026-07-20"
+        dateModified="2026-12-15"
       />
       {children}
     </>

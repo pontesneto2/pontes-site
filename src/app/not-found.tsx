@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Compass, Home } from "lucide-react";
+import { Home } from "lucide-react";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useLanguage, tr } from "@/lib/language-context";
+import { localizedHref } from "@/lib/localized-href";
 
 export default function NotFound() {
   const { lang } = useLanguage();
@@ -14,9 +16,7 @@ export default function NotFound() {
       <StandardSiteHeader />
       <main className="min-h-[70vh] flex items-center justify-center bg-[#0a0a0d] text-zinc-200 px-6">
         <div className="text-center max-w-md">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-violet-500/25 bg-violet-500/10">
-            <Compass className="h-7 w-7 text-violet-300" />
-          </div>
+          <Image src="/icons/icon-192.png" alt="" width={64} height={64} priority className="mx-auto mb-6 h-16 w-16" />
           <div
             className="text-6xl font-bold"
             style={{ fontFamily: "var(--font-jetbrains-mono)", color: "#e879f9" }}
@@ -34,14 +34,14 @@ export default function NotFound() {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/"
+              href={localizedHref("/", lang === "en")}
               className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-sm font-semibold shadow-lg shadow-fuchsia-700/20"
             >
               <Home className="h-4 w-4" />
               {tr(lang, { pt: "Voltar para o início", en: "Back to home" })}
             </Link>
             <Link
-              href="/#projects"
+              href={localizedHref("/#projects", lang === "en")}
               className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 border border-white/15 text-zinc-200 hover:bg-white/5 text-sm font-medium transition-colors"
             >
               {tr(lang, { pt: "Ver os projetos", en: "See the projects" })}

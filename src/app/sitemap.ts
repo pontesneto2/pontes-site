@@ -139,25 +139,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.25,
       alternates: { languages: { "pt-BR": `${siteUrl}/privacidade` } },
     },
-    {
-      url: `${siteUrl}/trabalhe-comigo`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-      alternates: { languages: { en: `${siteUrl}/en/trabalhe-comigo` } },
-    },
-    {
-      url: `${siteUrl}/en/trabalhe-comigo`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-      alternates: { languages: { "pt-BR": `${siteUrl}/trabalhe-comigo` } },
-    },
-    {
-      url: `${siteUrl}/cv`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
   ];
 }

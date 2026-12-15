@@ -5,7 +5,7 @@ import Image from "next/image";
 const LOGOS = [
   { src: "/images/logo-governo.webp", alt: "Governo do Ceará", href: "https://www.ceara.gov.br", tone: true },
   { src: "/images/logo-flixbus.png", alt: "FlixBus", scale: 3.4, href: "https://www.flixbus.com" },
-  { src: "/images/logo-fedex.png", alt: "FedEx", scale: 2.4, href: "https://www.fedex.com", tone: true },
+  { src: "/images/logo-fedex.png", alt: "FedEx", scale: 2.4, href: "https://www.fedex.com" },
   { src: "/images/logo-idace.png", alt: "Idace", scale: 1.15, href: "https://www.idace.ce.gov.br", tone: true },
   { src: "/images/logo-agropolos.webp", alt: "Instituto Agropolos", href: "https://institutoagropolos.org.br" },
   { src: "/images/logo-anjos.png", alt: "Instituto Anjos Digitais", href: "https://anjosdigitais.org" },
@@ -17,7 +17,9 @@ const LOGOS = [
 ];
 
 export default function LogosMarquee() {
-  const items = [...LOGOS, ...LOGOS];
+  // Even number of copies, because the animation shifts the track by -50%. Six keep
+  // half the track wider than large screens, so no blank gap shows before it loops.
+  const items = [...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS];
 
   return (
     <div
@@ -27,7 +29,7 @@ export default function LogosMarquee() {
         WebkitMaskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
       }}
     >
-      <div className="lm-marquee-track flex w-max items-center gap-12 sm:gap-16">
+      <div className="lm-marquee-track flex w-max items-center gap-10 sm:gap-14">
         {items.map((logo, index) => (
           <a
             key={`${logo.src}-${index}`}
@@ -35,7 +37,9 @@ export default function LogosMarquee() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={logo.alt}
-            className="relative h-11 w-32 shrink-0 sm:h-12 sm:w-36"
+            aria-hidden={index >= LOGOS.length || undefined}
+            tabIndex={index >= LOGOS.length ? -1 : undefined}
+            className="relative h-[26px] w-[76px] shrink-0 sm:h-7 sm:w-[84px]"
           >
             <div
               className="lm-logo absolute inset-0"
@@ -45,7 +49,7 @@ export default function LogosMarquee() {
                 src={logo.src}
                 alt={logo.alt}
                 fill
-                sizes="150px"
+                sizes="200px"
                 className={
                   logo.tone
                     ? "lm-logo-img lm-logo-img-tone object-contain grayscale contrast-125 brightness-150 opacity-55 transition-all duration-300 hover:opacity-100"
@@ -58,7 +62,7 @@ export default function LogosMarquee() {
       </div>
       <style>{`
         .lm-marquee-track {
-          animation: lm-marquee 30s linear infinite;
+          animation: lm-marquee 75s linear infinite;
         }
         .lm-marquee:hover .lm-marquee-track {
           animation-play-state: paused;

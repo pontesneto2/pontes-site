@@ -53,7 +53,7 @@ export default function CaseLayout({
         description={description}
         image="/images/estudo-de-caso-ucopiloto.png"
         datePublished="2026-07-09"
-        dateModified="2026-07-20"
+        dateModified="2026-12-15"
       />
       {children}
     </>

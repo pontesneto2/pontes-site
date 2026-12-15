@@ -3,14 +3,18 @@
 import ClickableImage from "@/components/case/ClickableImage";
 import CaseHero from "@/components/case/CaseHero";
 import CaseContent from "@/components/case/CaseContent";
+import DiagramScroll from "@/components/case/DiagramScroll";
 import CaseCTA from "@/components/case/CaseCTA";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { getCaseStudy } from "@/lib/case-studies";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 /* ═══════════════════════════════════════════
    DADOS DO ESTUDO DE CASO: SDA Ceará
    ═══════════════════════════════════════════ */
+
+const facts = getCaseStudy("sda-ceara");
 
 const heroData = {
   title: {
@@ -21,27 +25,24 @@ const heroData = {
     pt: "App + Sistema Web/Admin para a Secretaria do Desenvolvimento Agrário",
     en: "App + Web/Admin System for the State Agrarian Development Secretariat",
   },
-  description: {
-    pt: "Aplicativo oficial do Governo do Ceará que centraliza os sistemas da Secretaria do Desenvolvimento Agrário (SDA): indicadores de demandas e ações, chamados técnicos, agenda, mensageria e questionários, unificando módulos que antes operavam isolados.",
-    en: "Official Government of Ceará app that centralizes the systems of the State Agrarian Development Secretariat (SDA): demand and action indicators, technical tickets, agenda, messaging and surveys, unifying modules that used to run in isolation.",
-  },
-  tags: ["React Native", "PostgreSQL", ".NET", "C#", "PHP", "Docker", "Kubernetes", "Grafana", "Prometheus"],
+  description: facts.description,
+  metrics: facts.metrics,
 };
 
 const summaryData: Array<{ label: Bilingual; value: Bilingual }> = [
-  { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "App Mobile", en: "Mobile App" } },
-  { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Desenvolvedor Mobile", en: "Mobile Developer" } },
-  { label: { pt: "Idealizador", en: "Idealized by" }, value: { pt: "Governo do Ceará / SDA", en: "Government of Ceará / SDA" } },
+  { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "App Mobile + Web/Admin", en: "Mobile App + Web/Admin" } },
+  { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Analista de Sistemas / Mobile", en: "Systems Analyst / Mobile" } },
+  facts.owner,
+  { label: { pt: "Plataformas", en: "Platforms" }, value: { pt: "iOS + Android + Web", en: "iOS + Android + Web" } },
   { label: { pt: "Status", en: "Status" }, value: { pt: "Em produção", en: "In production" } },
-  { label: { pt: "Duração", en: "Duration" }, value: { pt: "1,8 anos de evolução contínua", en: "1.8 years of continuous evolution" } },
-  { label: { pt: "Objetivo", en: "Objective" }, value: { pt: "Refatoração + novos módulos", en: "Refactoring + new modules" } },
+  { label: { pt: "Duração", en: "Duration" }, value: { pt: "1,8 anos", en: "1.8 years" } },
 ];
 
 const challengesData = {
   title: { pt: "Principais Desafios Enfrentados", en: "Key Challenges Faced" },
   intro: {
-    pt: "O SDA Ceará já era usado por servidores em produção quando entrei no projeto. Isso mudou completamente a natureza do trabalho: não era construir do zero, era evoluir um sistema em uso sem interromper a operação do Estado.",
-    en: "SDA Ceará was already used by government staff in production when I joined the project. That completely changed the nature of the work: it wasn't building from scratch, it was evolving a system in active use without interrupting the State's operation.",
+    pt: "O SDA Ceará já estava em produção, em uso pelos servidores, quando entrei no projeto. O trabalho foi evoluir um sistema ativo sem interromper a operação do Estado.",
+    en: "SDA Ceará was already in production, in daily use by government staff, when I joined the project. The job was to evolve a live system without interrupting the State's operation.",
   },
   items: [
     {
@@ -49,8 +50,8 @@ const challengesData = {
       en: "Migrating backend and frontend module by module, with zero downtime, serving 1,000+ active users",
     },
     {
-      pt: "Sustentar 200+ logins simultâneos com estabilidade em infraestrutura orquestrada",
-      en: "Sustaining 200+ concurrent logins with stability on orchestrated infrastructure",
+      pt: "Sustentar 300+ logins simultâneos com estabilidade em infraestrutura orquestrada",
+      en: "Sustaining 300+ concurrent logins with stability on orchestrated infrastructure",
     },
     {
       pt: "Unificar sistemas historicamente isolados (IDA, Questionário, MAPP, Ceará Sem Fome) em um único app",
@@ -60,14 +61,11 @@ const challengesData = {
 };
 
 const kpisData: Array<{ text: Bilingual }> = [
-  { text: { pt: "1.000+ usuários ativos em produção", en: "1,000+ active users in production" } },
-  { text: { pt: "200+ logins simultâneos suportados", en: "200+ concurrent logins supported" } },
   { text: { pt: "Backend e frontend migrados por módulos, sem parar a operação", en: "Backend and frontend migrated module by module, without stopping operations" } },
-  { text: { pt: "Observabilidade com Grafana e Prometheus", en: "Observability with Grafana and Prometheus" } },
-  { text: { pt: "Orquestração de containers com Kubernetes", en: "Container orchestration with Kubernetes" } },
+  { text: { pt: "Orquestração de containers com Kubernetes e escala automática por CPU e memória", en: "Container orchestration with Kubernetes and autoscaling by CPU and memory" } },
+  { text: { pt: "Observabilidade com Prometheus, Grafana e alertas de incidentes", en: "Observability with Prometheus, Grafana and incident alerts" } },
+  { text: { pt: "PostgreSQL com réplica de leitura para relatórios e backups", en: "PostgreSQL with a read replica for reports and backups" } },
 ];
-
-const stackData = ["React Native", "PostgreSQL", ".NET", "C#", "PHP", "Docker", "Kubernetes", "Grafana", "Prometheus"];
 
 /* ═══════════════════════════════════════════
    ILUSTRAÇÃO: ARQUITETURA
@@ -76,7 +74,8 @@ const stackData = ["React Native", "PostgreSQL", ".NET", "C#", "PHP", "Docker", 
 function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <svg viewBox="0 0 800 480" className="w-full h-auto" role="img" aria-label="Diagrama detalhado da arquitetura do SDA Ceará">
+    <DiagramScroll>
+    <svg viewBox="0 0 800 480" className="w-full h-auto" role="img" aria-label={tr(lang, { pt: "Diagrama detalhado da arquitetura do SDA Ceará", en: "Detailed SDA Ceará architecture diagram" })}>
       <defs>
         <marker id="sda-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" />
@@ -89,7 +88,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
       {/* CI/CD pipeline */}
       <rect x="430" y="8" width="340" height="42" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.14)" />
       <text x="600" y="26" textAnchor="middle" fontSize="10.5" fill="#e4e4e7" fontWeight="600">
-        {t({ pt: "CI/CD — build de imagem Docker", en: "CI/CD — Docker image build" })}
+        {t({ pt: "CI/CD: build de imagem Docker", en: "CI/CD: Docker image build" })}
       </text>
       <text x="600" y="40" textAnchor="middle" fontSize="9" fill="#a1a1aa">
         {t({ pt: "Push no registry e rollout gradual no cluster", en: "Registry push and gradual cluster rollout" })}
@@ -133,17 +132,17 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
       {[
         {
           x: 372,
-          title: "IDA — .NET",
+          title: "IDA · .NET",
           sub: t({ pt: "3 réplicas · HPA 2–6", en: "3 replicas · HPA 2–6" }),
         },
         {
           x: 508,
-          title: t({ pt: "Atividades / MAPP — C#", en: "Activities / MAPP — C#" }),
+          title: t({ pt: "Atividades / MAPP · C#", en: "Activities / MAPP · C#" }),
           sub: t({ pt: "2 réplicas · HPA 2–4", en: "2 replicas · HPA 2–4" }),
         },
         {
           x: 644,
-          title: t({ pt: "Questionário — PHP", en: "Survey — PHP" }),
+          title: t({ pt: "Questionário · PHP", en: "Survey · PHP" }),
           sub: t({ pt: "2 réplicas (legado)", en: "2 replicas (legacy)" }),
         },
       ].map((svc) => (
@@ -161,8 +160,8 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         </g>
       ))}
 
-      <text x="574" y="278" textAnchor="middle" fontSize="9" fill="#a1a1aa">
-        {t({ pt: "HPA reequilibra réplicas por CPU/memória em picos de acesso estadual", en: "HPA rebalances replicas by CPU/memory during statewide traffic spikes" })}
+      <text x="588" y="278" fontSize="9" fill="#a1a1aa">
+        {t({ pt: "HPA ajusta réplicas por CPU/memória", en: "HPA scales replicas by CPU/memory" })}
       </text>
 
       <line x1="574" y1="248" x2="574" y2="300" stroke="#8b5cf6" strokeWidth="1.6" markerEnd="url(#sda-arrow)" />
@@ -170,7 +169,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
       {/* Database tier */}
       <rect x="450" y="300" width="140" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
       <text x="520" y="322" textAnchor="middle" fontSize="10.5" fill="#e4e4e7" fontWeight="600">
-        {t({ pt: "PostgreSQL — Primário", en: "PostgreSQL — Primary" })}
+        {t({ pt: "PostgreSQL primário", en: "PostgreSQL primary" })}
       </text>
       <text x="520" y="337" textAnchor="middle" fontSize="9" fill="#a1a1aa">
         {t({ pt: "Leitura e escrita", en: "Read and write" })}
@@ -180,16 +179,14 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       <rect x="624" y="300" width="140" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
       <text x="694" y="322" textAnchor="middle" fontSize="10.5" fill="#e4e4e7" fontWeight="600">
-        {t({ pt: "PostgreSQL — Réplica", en: "PostgreSQL — Replica" })}
+        {t({ pt: "PostgreSQL réplica", en: "PostgreSQL replica" })}
       </text>
       <text x="694" y="337" textAnchor="middle" fontSize="9" fill="#a1a1aa">
         {t({ pt: "Réplica de leitura e backups", en: "Read replica and backups" })}
       </text>
 
       {/* Observability tier */}
-      <line x1="447" y1="248" x2="410" y2="382" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#sda-arrow-dim)" />
-      <line x1="574" y1="248" x2="474" y2="382" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#sda-arrow-dim)" />
-      <line x1="704" y1="248" x2="538" y2="382" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#sda-arrow-dim)" />
+      <line x1="410" y1="258" x2="410" y2="382" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#sda-arrow-dim)" />
 
       <rect x="372" y="386" width="130" height="52" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.14)" />
       <text x="437" y="406" textAnchor="middle" fontSize="10" fill="#e4e4e7" fontWeight="600">Prometheus</text>
@@ -213,6 +210,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         {t({ pt: "Alertas de incidentes", en: "Incident alerts" })}
       </text>
     </svg>
+    </DiagramScroll>
   );
 }
 
@@ -228,13 +226,13 @@ function ShowcaseHero() {
       <div className="relative overflow-hidden border border-white/10">
         <ClickableImage
           src="/images/capa-sda-app-v2.png"
-          alt="Aplicativo SDA Ceará em uso"
+          alt={{ pt: "Aplicativo SDA Ceará em uso", en: "SDA Ceará app in use" }}
           sizes="(max-width: 1024px) 100vw, 1024px"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
         <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
             {t({ pt: "SDA Ceará · app mobile", en: "SDA Ceará · mobile app" })}
           </span>
@@ -252,7 +250,7 @@ function PhoneShot({
   fictionalData,
 }: {
   src: string;
-  alt: string;
+  alt: string | Bilingual;
   caption: Bilingual;
   rotate: string;
   fictionalData?: boolean;
@@ -263,12 +261,12 @@ function PhoneShot({
       <div className="relative rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl shadow-black/60">
         <ClickableImage src={src} alt={alt} sizes="220px" aspectRatio="591/1280" />
         {fictionalData && (
-          <span className="absolute top-1.5 right-1.5 z-10 rounded bg-black/60 backdrop-blur-sm px-1.5 py-[2px] text-[6px] font-medium uppercase tracking-wide text-amber-300/90 leading-none">
+          <span className="absolute top-1.5 right-1.5 z-10 rounded bg-black/60 backdrop-blur-sm px-1.5 py-[2px] text-[8px] font-medium uppercase tracking-wide text-amber-300/90 leading-none">
             {tr(lang, { pt: "Dados fictícios", en: "Sample data" })}
           </span>
         )}
       </div>
-      <p className="mt-3 text-center text-xs text-zinc-500">{tr(lang, caption)}</p>
+      <p className="mt-3 text-center text-xs text-zinc-400">{tr(lang, caption)}</p>
     </div>
   );
 }
@@ -276,12 +274,13 @@ function PhoneShot({
 function PhoneGallery({
   items,
 }: {
-  items: Array<{ src: string; alt: string; caption: Bilingual; rotate: string; fictionalData?: boolean }>;
+  items: Array<{ src: string; alt: string | Bilingual; caption: Bilingual; rotate: string; fictionalData?: boolean }>;
 }) {
   return (
     <div
       className={`grid gap-6 ${
-        items.length >= 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"
+        items.length >= 3
+          ? "grid-cols-2 sm:grid-cols-3 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 max-sm:[&>*:last-child:nth-child(odd)]:mx-auto max-sm:[&>*:last-child:nth-child(odd)]:w-[calc(50%-0.75rem)]" : "grid-cols-1 sm:grid-cols-2"
       }`}
     >
       {items.map((item) => (
@@ -313,9 +312,9 @@ function useSectionsData(lang: "pt" | "en") {
               </p>
 
               <div className="mt-6 rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-                <h4 className="text-sm font-semibold text-white mb-3">
+                <h3 className="text-sm font-semibold text-white mb-3">
                   {t({ pt: "Módulos centralizados no app", en: "Modules centralized in the app" })}
-                </h4>
+                </h3>
                 <ul className="space-y-2">
                   {[
                     { pt: "Indicadores de Demandas e Ações (IDA), com relatórios e dashboard", en: "Demand and Action Indicators (IDA), with reports and dashboard" },
@@ -336,14 +335,14 @@ function useSectionsData(lang: "pt" | "en") {
               items={[
                 {
                   src: "/images/01-inicio.png",
-                  alt: "Tela inicial do app SDA Ceará com atalhos para Mensagem, Atividades, Sistemas e Questionário",
+                  alt: { pt: "Tela inicial do app SDA Ceará com atalhos para Mensagem, Atividades, Sistemas e Questionário", en: "SDA Ceará app home screen with shortcuts to Messages, Activities, Systems and Survey" },
                   caption: { pt: "Início: acesso unificado a mensagens, atividades, sistemas e questionários", en: "Home: unified access to messages, activities, systems and surveys" },
                   rotate: "2deg",
                   fictionalData: true,
                 },
                 {
                   src: "/images/03-ceara-sem-fome.png",
-                  alt: "Filtro do módulo Ceará Sem Fome x Projetos, com lista de beneficiários",
+                  alt: { pt: "Filtro do módulo Ceará Sem Fome x Projetos, com lista de beneficiários", en: "Ceará Sem Fome x Projects module filter, with a list of beneficiaries" },
                   caption: { pt: "Cruzamento de dados: Ceará Sem Fome x Projetos, por região, sexo e CadÚnico", en: "Cross-referencing data: Ceará Sem Fome x Projects, by region, gender and CadÚnico" },
                   rotate: "-2deg",
                   fictionalData: true,
@@ -381,7 +380,7 @@ function useSectionsData(lang: "pt" | "en") {
               },
             ].map((card) => (
               <div key={card.title.pt} className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5">
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -389,7 +388,7 @@ function useSectionsData(lang: "pt" | "en") {
 
           <div className="mt-8 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6 sm:p-8">
             <div className="flex items-center gap-2 mb-6">
-              <span className="text-[13px] uppercase tracking-[0.2em] text-zinc-500">
+              <span className="text-[13px] uppercase tracking-[0.2em] text-zinc-400">
                 {t({ pt: "Módulo migrado em produção", en: "Module migrated in production" })}
               </span>
             </div>
@@ -406,13 +405,13 @@ function useSectionsData(lang: "pt" | "en") {
                 items={[
                   {
                     src: "/images/04-filtro-por-projeto.png",
-                    alt: "Filtro dinâmico por Entidade, Projeto, Ano e Município no módulo Sistemas",
+                    alt: { pt: "Filtro dinâmico por Entidade, Projeto, Ano e Município no módulo Sistemas", en: "Dynamic filter by Entity, Project, Year and Municipality in the Systems module" },
                     caption: { pt: "Módulo Sistemas: filtro dinâmico por entidade, projeto, ano e município", en: "Sistemas module: dynamic filter by entity, project, year and municipality" },
                     rotate: "-2deg",
                   },
                   {
                     src: "/images/07-cadastro-beneficiario.png",
-                    alt: "Cadastro de beneficiário em etapas, com validação de CPF e NIS/CadÚnico",
+                    alt: { pt: "Cadastro de beneficiário em etapas, com validação de CPF e NIS/CadÚnico", en: "Multi-step beneficiary registration, with CPF and NIS/CadÚnico validation" },
                     caption: { pt: "Cadastro de beneficiário: formulário em etapas, com validação e rascunho automático", en: "Beneficiary registration: multi-step form with validation and autosave" },
                     rotate: "2deg",
                     fictionalData: true,
@@ -430,8 +429,8 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "O SDA Ceará não é um app de nicho: é usado por servidores de uma Secretaria de Estado, com picos de acesso concentrados em períodos de prestação de contas e acompanhamento de projetos em todos os municípios cearenses. Isso torna a infraestrutura tão crítica quanto o produto em si — a arquitetura foi desenhada para escalar horizontalmente, tolerar falhas de instância e permitir deploys frequentes sem indisponibilidade perceptível.",
-              en: "SDA Ceará isn't a niche app: it's used by staff across an entire State Secretariat, with access spikes concentrated around accountability periods and project tracking in every municipality of Ceará. That makes the infrastructure as critical as the product itself — the architecture was designed to scale horizontally, tolerate instance failures and allow frequent deploys without noticeable downtime.",
+              pt: "O SDA Ceará é usado por servidores de uma Secretaria de Estado, com picos de acesso nos períodos de prestação de contas e de acompanhamento de projetos nos municípios cearenses. A arquitetura foi desenhada para escalar horizontalmente, tolerar falhas de instância e permitir deploys frequentes sem indisponibilidade perceptível.",
+              en: "SDA Ceará is used by staff across an entire State Secretariat, with access spikes during accountability periods and project tracking in Ceará's municipalities. The architecture was designed to scale horizontally, tolerate instance failures and allow frequent deploys without noticeable downtime.",
             })}
           </p>
 
@@ -454,7 +453,7 @@ function useSectionsData(lang: "pt" | "en") {
                 desc: { pt: "Pipeline de CI/CD publica novas versões dos módulos por rolling update, permitindo evoluir o sistema em produção sem parar o atendimento aos servidores.", en: "A CI/CD pipeline ships new module versions via rolling update, letting the system evolve in production without stopping service to staff." },
               },
               {
-                title: { pt: "Observabilidade fim a fim", en: "End-to-end observability" },
+                title: { pt: "Observabilidade de ponta a ponta", en: "End-to-end observability" },
                 desc: { pt: "Prometheus coleta métricas de cada pod, Grafana expõe dashboards operacionais e o Alertmanager dispara alertas antes que incidentes cheguem ao usuário final.", en: "Prometheus scrapes metrics from every pod, Grafana exposes operational dashboards, and Alertmanager fires alerts before incidents reach end users." },
               },
               {
@@ -466,7 +465,7 @@ function useSectionsData(lang: "pt" | "en") {
                 key={card.title.pt}
                 className="group rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300"
               >
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -507,20 +506,20 @@ function useSectionsData(lang: "pt" | "en") {
               items={[
                 {
                   src: "/images/02-mapp.png",
-                  alt: "Listagem do módulo MAPP: cadastro de projetos, dashboard, relatórios e mapa",
+                  alt: { pt: "Listagem do módulo MAPP: cadastro de projetos, dashboard, relatórios e mapa", en: "MAPP module listing: project registration, dashboard, reports and map" },
                   caption: { pt: "MAPP: sistema de acompanhamento com dashboard próprio", en: "MAPP: tracking system with its own dashboard" },
                   rotate: "1.5deg",
                 },
                 {
                   src: "/images/06-dashboard-mapp.png",
-                  alt: "Dashboard MAPP com indicadores de projetos por região e status",
+                  alt: { pt: "Dashboard MAPP com indicadores de projetos por região e status", en: "MAPP dashboard with project indicators by region and status" },
                   caption: { pt: "Dashboard MAPP: projetos por região e status, filtrados por ano", en: "MAPP Dashboard: projects by region and status, filtered by year" },
                   rotate: "-1.5deg",
                   fictionalData: true,
                 },
                 {
                   src: "/images/05-mensagens.png",
-                  alt: "Lista de mensagens entre servidores, coordenação e beneficiários",
+                  alt: { pt: "Lista de mensagens entre servidores, coordenação e beneficiários", en: "List of messages between staff, coordination and beneficiaries" },
                   caption: { pt: "Mensageria interna: histórico de conversas entre servidores e beneficiários", en: "Internal messaging: conversation history between staff and beneficiaries" },
                   rotate: "1deg",
                   fictionalData: true,
@@ -536,9 +535,9 @@ function useSectionsData(lang: "pt" | "en") {
               </p>
 
               <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
-                <h4 className="text-sm font-semibold text-white mb-3">
+                <h3 className="text-sm font-semibold text-white mb-3">
                   {t({ pt: "Princípios de integração", en: "Integration principles" })}
-                </h4>
+                </h3>
                 <ul className="grid grid-cols-1 gap-3">
                   {[
                     { pt: "Autenticação e navegação únicas para todos os módulos", en: "Single authentication and navigation across all modules" },
@@ -565,8 +564,8 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "Um sistema estadual, acessado por servidores em todo o Ceará, exige que segurança e observabilidade sejam parte da arquitetura — não um apêndice. São essas camadas que mantêm o sistema seguro, observável e sustentável ao longo do tempo.",
-              en: "A statewide system, accessed by staff across all of Ceará, requires security and observability to be part of the architecture — not an afterthought. These are the layers that keep the system secure, observable and sustainable over time.",
+              pt: "Um sistema estadual, acessado por servidores em todo o Ceará, precisa de segurança e observabilidade desde a arquitetura. Estas são as camadas que protegem os dados e mostram o estado do sistema em produção.",
+              en: "A statewide system, accessed by staff across all of Ceará, needs security and observability built into the architecture. These are the layers that protect the data and show the state of the system in production.",
             })}
           </p>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -575,7 +574,7 @@ function useSectionsData(lang: "pt" | "en") {
                 label: { pt: "Segurança", en: "Security" },
                 items: [
                   { pt: "Autenticação por token e acesso por perfil/setor da secretaria (RBAC)", en: "Token-based auth and access by secretariat role/sector (RBAC)" },
-                  { pt: "TLS ponta a ponta no ingress; segredos por ambiente, fora do código", en: "End-to-end TLS at the ingress; secrets per environment, out of the code" },
+                  { pt: "TLS no ingress; segredos por ambiente, fora do código", en: "TLS at the ingress; secrets per environment, out of the code" },
                   { pt: "Dados administrativos sensíveis restritos por papel", en: "Sensitive administrative data restricted by role" },
                   { pt: "Isolamento de rede entre serviços dentro do cluster", en: "Network isolation between services inside the cluster" },
                 ],
@@ -590,7 +589,7 @@ function useSectionsData(lang: "pt" | "en") {
                 ],
               },
               {
-                label: { pt: "Decisões & trade-offs", en: "Decisions & trade-offs" },
+                label: { pt: "Decisões e trade-offs", en: "Decisions and trade-offs" },
                 items: [
                   { pt: "Refatoração incremental: serviços .NET novos convivendo com módulo PHP legado, em vez de reescrita big-bang", en: "Incremental refactor: new .NET services living alongside a legacy PHP module, instead of a big-bang rewrite" },
                   { pt: "Réplica de leitura do PostgreSQL para backups e relatórios sem pesar no primário", en: "PostgreSQL read replica for backups and reports without loading the primary" },
@@ -599,7 +598,7 @@ function useSectionsData(lang: "pt" | "en") {
               },
             ].map((col) => (
               <div key={col.label.pt} className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5">
-                <h4 className="text-sm font-semibold text-white mb-3">{t(col.label)}</h4>
+                <h3 className="text-sm font-semibold text-white mb-3">{t(col.label)}</h3>
                 <ul className="space-y-2">
                   {col.items.map((it) => (
                     <li key={it.pt} className="flex items-start gap-2.5 text-sm text-zinc-300 leading-relaxed">
@@ -616,20 +615,21 @@ function useSectionsData(lang: "pt" | "en") {
     },
     {
       title: { pt: "Impacto do Projeto", en: "Project Impact" },
+      kind: "impact" as const,
       children: (
         <>
           <p>
             {t({
-              pt: "O SDA Ceará hoje sustenta mais de 1.000 usuários ativos e mais de 200 logins simultâneos de servidores em todo o Estado, com backend e frontend totalmente migrados por módulos ao longo de 1,8 anos, sem interromper o trabalho diário da Secretaria do Desenvolvimento Agrário — e com uma infraestrutura em Kubernetes preparada para escalar conforme a demanda estadual cresce.",
-              en: "SDA Ceará now sustains over 1,000 active users and 200+ concurrent logins from staff across the State, with backend and frontend fully migrated module by module over 1.8 years, without ever interrupting the Secretariat's daily work — backed by Kubernetes infrastructure ready to scale as statewide demand grows.",
+              pt: "O SDA Ceará sustenta mais de 1.000 usuários ativos e mais de 300 logins simultâneos de servidores em todo o Estado. O backend e o frontend foram migrados módulo por módulo ao longo de 1,8 anos, sem interromper o trabalho diário da Secretaria, e a infraestrutura em Kubernetes escala conforme o acesso cresce.",
+              en: "SDA Ceará sustains over 1,000 active users and 300+ concurrent logins from staff across the State. The backend and frontend were migrated module by module over 1.8 years without interrupting the Secretariat's daily work, and the Kubernetes infrastructure scales as access grows.",
             })}
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "O projeto reforça que modernizar sistemas de governo em produção exige tanto rigor técnico quanto disciplina de processo: cada módulo precisa evoluir sem quebrar a confiança de quem já depende dele.",
-                en: "The project reinforces that modernizing government systems in production requires both technical rigor and process discipline: every module has to evolve without breaking the trust of the people who already depend on it.",
+                pt: "Modernizar um sistema de governo em produção exigiu rigor técnico e disciplina de processo, porque cada módulo tinha que evoluir sem atrapalhar quem já dependia dele.",
+                en: "Modernizing a government system in production took technical rigor and process discipline, because every module had to evolve without getting in the way of the people who already depended on it.",
               })}
             </p>
           </div>
@@ -641,13 +641,13 @@ function useSectionsData(lang: "pt" | "en") {
       children: (
         <>
           <div className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "O que optei por não fazer", en: "What I chose not to build" })}
-            </h4>
+            </h3>
             <ul className="space-y-2">
               {[
-                { pt: "Big-bang rewrite: descartei reescrever o sistema legado de uma vez. Com mais de 1.000 usuários já dependendo dele todo dia, migrar módulo por módulo levou mais tempo (1,8 anos), mas nunca interrompeu a operação da Secretaria.", en: "A big-bang rewrite: I ruled out replacing the legacy system all at once. With 1,000+ users already depending on it daily, migrating module by module took longer (1.8 years) but never interrupted the Secretariat's operations." },
-                { pt: "Trocar o banco de dados durante a transição: mantive o PostgreSQL como fonte de verdade em vez de migrar de banco no meio do processo, pra não somar risco de dados a um projeto que já era arriscado por natureza.", en: "Swapping the database mid-transition: I kept PostgreSQL as the source of truth instead of migrating databases partway through, to avoid stacking data risk onto a project that was already inherently risky." },
+                { pt: "Reescrever tudo de uma vez: com mais de 1.000 usuários dependendo do sistema legado todo dia, descartei essa opção. Migrar módulo por módulo levou mais tempo (1,8 anos), mas nunca interrompeu a operação da Secretaria.", en: "Rewriting everything at once: with over 1,000 users depending on the legacy system every day, I ruled this out. Migrating module by module took longer (1.8 years) but never interrupted the Secretariat's operations." },
+                { pt: "Trocar o banco de dados durante a transição: mantive o PostgreSQL como fonte de verdade para não somar risco de dados a um projeto que já era arriscado.", en: "Swapping the database mid-transition: I kept PostgreSQL as the source of truth to avoid adding data risk to a project that was already risky." },
               ].map((item) => (
                 <li key={item.pt} className="flex items-start gap-3 text-sm text-zinc-300">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
@@ -658,13 +658,13 @@ function useSectionsData(lang: "pt" | "en") {
           </div>
 
           <div className="mt-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "O que eu faria diferente hoje", en: "What I'd do differently today" })}
-            </h4>
+            </h3>
             <p className="text-sm text-zinc-300 leading-relaxed">
               {t({
-                pt: "Introduziria feature flags desde o primeiro módulo migrado, não a partir do meio do projeto. Separar deploy de release teria dado mais margem pra testar cada módulo novo com um grupo pequeno de servidores antes de liberar pros 200+ logins simultâneos do Estado inteiro.",
-                en: "I'd introduce feature flags from the first migrated module, not partway through the project. Decoupling deploy from release would have given more room to test each new module with a small group of staff before rolling it out to the state's 200+ concurrent logins.",
+                pt: "Usaria feature flags desde o primeiro módulo migrado. Elas só entraram no meio do projeto. Separar deploy de release teria dado mais margem para testar cada módulo com um grupo pequeno de servidores antes de liberar para o Estado inteiro.",
+                en: "I'd use feature flags from the first migrated module. They only came in partway through the project. Decoupling deploy from release would have given more room to test each module with a small group of staff before rolling it out to the whole State.",
               })}
             </p>
           </div>
@@ -696,14 +696,10 @@ export default function SdaCearaCasePage() {
         {/* ── CONTEÚDO ── */}
         <CaseContent
           summary={summaryData}
-          intro={{
-            pt: "O SDA Ceará representa a modernização, módulo por módulo e sem downtime, de um sistema de governo já em uso, unificando indicadores, chamados, agenda e questionários em um único app para os servidores da Secretaria do Desenvolvimento Agrário.",
-            en: "SDA Ceará represents the module-by-module, zero-downtime modernization of a government system already in use, unifying indicators, tickets, agenda and surveys into a single app for the State Agrarian Development Secretariat's staff.",
-          }}
           sections={sectionsData}
           challenges={challengesData}
           kpis={kpisData}
-          stack={stackData}
+          stack={facts.stack}
         />
 
         {/* ── CTA ── */}

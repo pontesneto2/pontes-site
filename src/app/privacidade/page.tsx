@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
@@ -22,8 +21,8 @@ const sections: Array<{ title: Bilingual; paragraphs: Bilingual[] }> = [
     title: { pt: "Quais dados pessoais são coletados", en: "What personal data is collected" },
     paragraphs: [
       {
-        pt: "Formulário de contato: quando você envia o formulário de contato deste site, você fornece nome, e-mail, telefone (opcional) e mensagem. Esses dados são usados exclusivamente para responder ao seu contato e são entregues por e-mail através do serviço Resend, que atua como processador de dados nesse envio. Não compartilhamos, vendemos ou reutilizamos essas informações para outros fins.",
-        en: "Contact form: when you submit this site's contact form, you provide your name, email, phone (optional) and message. This data is used exclusively to respond to your contact and is delivered by email through the Resend service, which acts as a data processor for that delivery. We don't share, sell, or reuse this information for any other purpose.",
+        pt: "Formulário de contato: quando você envia o formulário de contato deste site, você fornece nome, e-mail, telefone, assunto e mensagem. Esses dados são usados exclusivamente para responder ao seu contato e são entregues por e-mail através do serviço Resend, que atua como processador de dados nesse envio. Não compartilhamos, vendemos ou reutilizamos essas informações para outros fins.",
+        en: "Contact form: when you submit this site's contact form, you provide your name, email, phone, subject and message. This data is used exclusively to respond to your contact and is delivered by email through the Resend service, which acts as a data processor for that delivery. We don't share, sell, or reuse this information for any other purpose.",
       },
       {
         pt: "Preferência de idioma: sua escolha entre Português e Inglês é salva no armazenamento local do navegador (localStorage), para lembrar sua preferência em futuras visitas. Esse dado permanece apenas no seu navegador e não é enviado para nossos servidores.",
@@ -79,46 +78,14 @@ const sections: Array<{ title: Bilingual; paragraphs: Bilingual[] }> = [
 ];
 
 export default function PrivacidadePage() {
-  const { lang, setLang } = useLanguage();
+  const { lang } = useLanguage();
   const t = (v: Bilingual) => tr(lang, v);
-  const lastUpdated = { pt: "7 de julho de 2026", en: "July 7, 2026" };
+  const lastUpdated = { pt: "15 de dezembro de 2026", en: "December 15, 2026" };
 
   return (
     <div className="min-h-screen font-sans relative isolate">
       <div className="relative z-10">
-        <header className="sticky top-0 z-50 border-b border-white/5 bg-[#141418]">
-          <div className="mx-auto max-w-4xl px-6 sm:px-8 lg:px-12">
-            <div className="flex items-center justify-between h-16">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-white transition-colors"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                {t({ pt: "Voltar ao portfólio", en: "Back to portfolio" })}
-              </Link>
-              <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setLang("pt")}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    lang === "pt" ? "bg-violet-500 text-white" : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  PT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLang("en")}
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    lang === "en" ? "bg-violet-500 text-white" : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  EN
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
+        <StandardSiteHeader />
 
         <main className="mx-auto max-w-4xl px-6 sm:px-8 lg:px-12 py-14">
           <motion.div

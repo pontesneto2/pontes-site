@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
+import { localizedHref } from "@/lib/localized-href";
 import AnimatedCounter from "./AnimatedCounter";
 
 export default function SiteFooter({
@@ -17,28 +19,28 @@ export default function SiteFooter({
       className="py-10 border-t border-white/5 text-[13px] text-zinc-400"
       style={{ backgroundColor: "#0a0a0d" }}
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-        <div className="text-center lg:text-left">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-6 xs:px-7 sm:px-8 2xl:max-w-8xl lg:flex-row lg:items-center lg:justify-between lg:px-12">
+        <div className="flex flex-col items-center gap-4 text-center lg:flex-row lg:text-left">
+          <Link
+            href={localizedHref("/", lang === "en")}
+            aria-label={t({ pt: "Voltar para o início", en: "Back to home" })}
+            className="shrink-0 rounded-[11px] transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300"
+          >
+            <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11" />
+          </Link>
           <div>
-            © 2026 Francisco Pontes
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 lg:justify-start">
-            <Link href="/privacidade" className="text-zinc-400 hover:text-zinc-200 transition-colors">
+            <div>© 2026 Francisco Pontes</div>
+            <Link
+              href={localizedHref("/privacidade", lang === "en")}
+              className="inline-block py-2 text-zinc-400 transition-colors hover:text-zinc-200"
+            >
               {t({ pt: "Privacidade", en: "Privacy" })}
-            </Link>
-            <span className="text-zinc-700">·</span>
-            <Link href="/trabalhe-comigo" className="text-zinc-400 hover:text-zinc-200 transition-colors">
-              {t({ pt: "Monte seu orçamento aqui", en: "Build your quote here" })}
-            </Link>
-            <span className="text-zinc-700">·</span>
-            <Link href="/cv" className="text-zinc-400 hover:text-zinc-200 transition-colors">
-              {t({ pt: "Currículo", en: "Resume" })}
             </Link>
           </div>
         </div>
 
         {impactStats && impactStats.length > 0 && (
-          <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-3 sm:gap-x-8">
+          <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-3 max-[359px]:gap-x-3 sm:gap-x-8">
             {impactStats.map((stat) => (
               <div key={stat.label.pt} className="text-center">
                 <div
@@ -47,7 +49,7 @@ export default function SiteFooter({
                 >
                   <AnimatedCounter value={stat.value} lang={lang} />
                 </div>
-                <div className="mt-0.5 max-w-[100px] mx-auto whitespace-pre-line text-[9px] uppercase tracking-wide text-zinc-500">
+                <div className="mt-0.5 max-w-[120px] mx-auto whitespace-pre-line text-[11px] uppercase leading-snug max-[359px]:text-[10px] sm:tracking-wide text-zinc-400">
                   {t(stat.label)}
                 </div>
               </div>

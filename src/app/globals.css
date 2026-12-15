@@ -23,6 +23,24 @@
   color: #000000;
 }
 
+/* Checkbox, listas de opções e barra de rolagem do navegador no tema escuro. */
+html {
+  color-scheme: dark;
+  scrollbar-color: #3f3f46 #0a0a0d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Foco do teclado na cor da marca; componentes com anel próprio continuam mandando. */
+:where(a, button, select, summary, [tabindex]):where(:focus-visible) {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
 body {
   background-color: #0a0a0d;
   color: #ededed;
@@ -33,6 +51,29 @@ body {
     sans-serif;
   min-height: 100vh;
   position: relative;
+}
+
+/* Sem palavra sozinha na última linha e sem texto passando da margem. */
+p,
+li,
+dt,
+dd,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}
+
+@media (max-width: 1023px) {
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  body {
+    overflow-wrap: break-word;
+  }
 }
 
 /* Grain bem sutil sobre o preto do fundo, pra tirar o aspecto chapado

@@ -1,5 +1,7 @@
 "use client";
 
+import FlagIcon from "@/components/FlagIcon";
+
 export default function LanguageSwitch({
   lang,
   setLang,
@@ -12,7 +14,7 @@ export default function LanguageSwitch({
   size?: "sm" | "md";
 }) {
   const base =
-    size === "sm" ? "px-1.5 py-0.5 text-[10px]" : compact ? "px-2.5 py-1.5 text-xs" : "px-2.5 py-1 text-xs";
+    size === "sm" ? "px-2 py-2 text-xs" : compact ? "px-2.5 py-2 text-xs lg:py-1.5" : "px-2.5 py-1 text-xs";
 
   return (
     <div
@@ -28,14 +30,18 @@ export default function LanguageSwitch({
           type="button"
           onClick={() => setLang(option)}
           aria-pressed={lang === option}
-          className={`${base} rounded-md font-bold uppercase tracking-wide transition-colors ${
+          className={`${base} group inline-flex items-center ${size === "sm" ? "gap-1" : "gap-1.5"} rounded-md font-bold uppercase tracking-wide transition-colors ${
             lang === option
-              ? size === "sm"
-                ? "bg-white/70 text-zinc-950"
-                : "bg-white/90 text-zinc-950"
-              : "text-zinc-500 hover:text-zinc-300"
+              ? "bg-white/90 text-zinc-950"
+              : "text-zinc-400 hover:text-zinc-200"
           }`}
         >
+          <FlagIcon
+            lang={option}
+            className={`${size === "sm" ? "h-2.5 w-3.5 max-[359px]:hidden" : "h-3 w-[17px]"} transition-opacity ${
+              lang === option ? "" : "opacity-50 group-hover:opacity-100"
+            }`}
+          />
           {option}
         </button>
       ))}

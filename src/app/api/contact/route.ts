@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import { RATE_LIMITS, checkRateLimit, getClientIp } from "@/lib/proposta/rate-limit.server";
+import { RATE_LIMITS, checkRateLimit, getClientIp } from "@/lib/security/rate-limit.server";
 import { isAllowedOrigin } from "@/lib/security/origin.server";
+import { emailDomainAcceptsMail } from "@/lib/contact/email-domain.server";
+import {
+  SUBJECTS,
+  isValidEmail,
+  isValidInternationalPhone,
+  isValidMessage,
+  isValidName,
+  isValidSubject,
+  toDisplayName,
+} from "@/lib/contact/validation";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const NAME_REGEX = /^[\p{L}][\p{L}\s'’-]{1,}$/u;
-const MIN_MESSAGE_LENGTH = 20;
+const asText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 const escapeHtml = (value: string) =>
   value
@@ -34,7 +42,7 @@ function emailHeaderRow(statusLabel: string) {
   return `
     <table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 20px;">
       <tr>
-        <td style="font-size:12px;letter-spacing:.04em;color:#a855f7;font-weight:700;vertical-align:middle;">fcopts.com.br</td>
+        <td style="font-size:12px;letter-spacing:.04em;color:#a855f7;font-weight:700;vertical-align:middle;"><img src="https://fcopts.com.br/icons/icon-192.png" alt="" width="32" height="32" style="display:inline-block;vertical-align:middle;border:0;margin-right:10px;" />fcopts.com.br</td>
         <td style="text-align:right;vertical-align:middle;"><span style="display:inline-block;background-color:#f3e8ff;color:#a855f7;font-size:11px;font-weight:700;letter-spacing:.02em;padding:5px 12px;border-radius:999px;">&#10003; ${statusLabel}</span></td>
       </tr>
     </table>
@@ -53,16 +61,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const { name, email, message, phone, company, lang, formLoadedAt, origem } = body as {
-    name?: string;
-    email?: string;
-    message?: string;
-    phone?: string;
-    company?: string;
-    lang?: string;
-    formLoadedAt?: number;
-    origem?: string;
-  };
+  const { company, formLoadedAt, lang, subject } = body as Record<string, unknown>;
   const isEnglish = lang === "en";
 
   // Honeypot field: bots fill hidden fields, humans never see them.
@@ -76,40 +75,39 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  if (
-    !name?.trim() ||
-    !email?.trim() ||
-    !message?.trim() ||
-    !EMAIL_REGEX.test(email.trim()) ||
-    !NAME_REGEX.test(name.trim())
-  ) {
-    return NextResponse.json({ error: "Missing or invalid fields" }, { status: 400 });
+  // Mesmas regras do formulário (lib/contact/validation): todos os campos são obrigatórios.
+  const rawName = asText(body.name);
+  const phone = asText(body.phone);
+  const message = asText(body.message);
+  // O formulário mostra tudo em maiúsculas; para entregar e ler, volta ao formato usual.
+  const email = asText(body.email).toLowerCase();
+
+  const invalidField = !isValidName(rawName)
+    ? "name"
+    : !isValidEmail(email)
+      ? "email"
+      : !isValidInternationalPhone(phone)
+        ? "phone"
+        : !isValidSubject(subject)
+          ? "subject"
+          : !isValidMessage(message)
+            ? "message"
+            : null;
+  if (invalidField) {
+    return NextResponse.json({ error: "Invalid field", field: invalidField }, { status: 400 });
   }
 
-  if (message.trim().length < MIN_MESSAGE_LENGTH) {
-    return NextResponse.json({ error: "Message too short" }, { status: 400 });
-  }
-
-  if (phone?.trim()) {
-    const phoneDigits = phone.replace(/\D/g, "");
-    if (phoneDigits.length < 8 || phoneDigits.length > 15) {
-      return NextResponse.json({ error: "Invalid phone" }, { status: 400 });
-    }
-  }
-
-  if (
-    name.length > 200 ||
-    email.length > 200 ||
-    message.length > 5000 ||
-    (phone && phone.length > 40)
-  ) {
-    return NextResponse.json({ error: "Field too long" }, { status: 400 });
-  }
+  const name = toDisplayName(rawName);
+  const subjectLabel = SUBJECTS.find(({ id }) => id === subject)!.label;
 
   // Rate-limit durável por IP: o formulário dispara 2 e-mails por envio.
   const ip = getClientIp(request);
   if (!(await checkRateLimit(`contact:${ip}`, RATE_LIMITS.contact))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
+  if (!(await emailDomainAcceptsMail(email))) {
+    return NextResponse.json({ error: "Email domain doesn't accept mail", field: "email" }, { status: 400 });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -130,35 +128,33 @@ export async function POST(request: NextRequest) {
       <table style="width:100%;border-collapse:collapse;font-size:14px;color:#3f3f46;">
         <tr>
           <td style="padding:6px 0;color:#8b8594;width:90px;vertical-align:top;">Nome</td>
-          <td style="padding:6px 0;">${escapeHtml(name.trim())}</td>
+          <td style="padding:6px 0;">${escapeHtml(name)}</td>
         </tr>
         <tr>
           <td style="padding:6px 0;color:#8b8594;vertical-align:top;">E-mail</td>
-          <td style="padding:6px 0;"><a href="mailto:${escapeHtml(email.trim())}" style="color:#a855f7;text-decoration:none;">${escapeHtml(email.trim())}</a></td>
+          <td style="padding:6px 0;"><a href="mailto:${escapeHtml(email)}" style="color:#a855f7;text-decoration:none;">${escapeHtml(email)}</a></td>
         </tr>
-        ${
-          phone?.trim()
-            ? `<tr><td style="padding:6px 0;color:#8b8594;vertical-align:top;">Telefone</td><td style="padding:6px 0;"><a href="https://wa.me/${phone.replace(/\D/g, "")}" style="color:#a855f7;text-decoration:none;">${escapeHtml(phone.trim())}</a></td></tr>`
-            : ""
-        }
-        ${
-          origem?.trim()
-            ? `<tr><td style="padding:6px 0;color:#8b8594;vertical-align:top;">Origem</td><td style="padding:6px 0;">${escapeHtml(origem.trim())}</td></tr>`
-            : ""
-        }
+        <tr>
+          <td style="padding:6px 0;color:#8b8594;vertical-align:top;">Telefone</td>
+          <td style="padding:6px 0;"><a href="https://wa.me/${phone.replace(/\D/g, "")}" style="color:#a855f7;text-decoration:none;">${escapeHtml(phone)}</a></td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;color:#8b8594;vertical-align:top;">Assunto</td>
+          <td style="padding:6px 0;font-weight:700;">${subjectLabel.pt}</td>
+        </tr>
       </table>
       <p style="margin:22px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8b8594;font-weight:700;">Mensagem</p>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#18181b;">${toHtmlLines(message.trim())}</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#18181b;">${toHtmlLines(message)}</p>
       <div style="margin:28px 0 0;">
-        <a href="mailto:${escapeHtml(email.trim())}" style="display:inline-block;background-color:#a855f7;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;">Responder para ${escapeHtml(name.trim())}</a>
+        <a href="mailto:${escapeHtml(email)}" style="display:inline-block;background-color:#a855f7;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;">Responder para ${escapeHtml(name)}</a>
       </div>
     `);
 
     const { error } = await resend.emails.send({
       from: "Portfólio Francisco Pontes <contato@fcopts.com.br>",
       to: toEmail,
-      replyTo: email.trim(),
-      subject: `Novo contato pelo site: ${name.trim()}`,
+      replyTo: email,
+      subject: `${subjectLabel.pt}: ${name}`,
       html: internalHtml,
     });
 
@@ -175,8 +171,8 @@ export async function POST(request: NextRequest) {
               <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:#18181b;">I received your message.</h1>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#3f3f46;">Thanks for writing through my portfolio! I'll read it carefully and get back to you soon, at the email you used here.</p>
               <div style="background-color:#faf9fc;border:1px solid #ece9f5;border-radius:12px;padding:16px 18px;margin:0 0 24px;">
-                <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8594;font-weight:700;">Your message</p>
-                <p style="margin:0;font-size:14px;line-height:1.6;color:#3f3f46;">${toHtmlLines(message.trim())}</p>
+                <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8594;font-weight:700;">Your message · ${subjectLabel.en}</p>
+                <p style="margin:0;font-size:14px;line-height:1.6;color:#3f3f46;">${toHtmlLines(message)}</p>
               </div>
               <p style="margin:0 0 4px;font-size:14px;color:#3f3f46;">Other ways to reach me:</p>
               <p style="margin:0 0 20px;font-size:14px;color:#3f3f46;">Email: <a href="mailto:contato@fcopts.com.br" style="color:#a855f7;text-decoration:none;">contato@fcopts.com.br</a><br />WhatsApp: <a href="https://wa.me/5585981888896" style="color:#a855f7;text-decoration:none;">+55 85 98188-8896</a></p>
@@ -190,8 +186,8 @@ export async function POST(request: NextRequest) {
               <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:#18181b;">Recebi sua mensagem.</h1>
               <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#3f3f46;">Obrigado por escrever pelo meu portfólio! Vou ler com atenção e te respondo em breve, no e-mail que você usou aqui.</p>
               <div style="background-color:#faf9fc;border:1px solid #ece9f5;border-radius:12px;padding:16px 18px;margin:0 0 24px;">
-                <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8594;font-weight:700;">Sua mensagem</p>
-                <p style="margin:0;font-size:14px;line-height:1.6;color:#3f3f46;">${toHtmlLines(message.trim())}</p>
+                <p style="margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8594;font-weight:700;">Sua mensagem · ${subjectLabel.pt}</p>
+                <p style="margin:0;font-size:14px;line-height:1.6;color:#3f3f46;">${toHtmlLines(message)}</p>
               </div>
               <p style="margin:0 0 4px;font-size:14px;color:#3f3f46;">Outras formas de falar comigo:</p>
               <p style="margin:0 0 20px;font-size:14px;color:#3f3f46;">E-mail: <a href="mailto:contato@fcopts.com.br" style="color:#a855f7;text-decoration:none;">contato@fcopts.com.br</a><br />WhatsApp: <a href="https://wa.me/5585981888896" style="color:#a855f7;text-decoration:none;">+55 85 98188-8896</a></p>
@@ -202,10 +198,10 @@ export async function POST(request: NextRequest) {
 
       await resend.emails.send({
         from: "Site Francisco Pontes <contato@fcopts.com.br>",
-        to: email.trim(),
+        to: email,
         subject: isEnglish
-          ? `Thanks for reaching out, ${name.trim()}!`
-          : `Obrigado pelo contato, ${name.trim()}!`,
+          ? `Thanks for reaching out, ${name}!`
+          : `Obrigado pelo contato, ${name}!`,
         html: autoReplyHtml,
       });
     } catch (autoReplyError) {

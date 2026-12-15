@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X, ZoomIn } from "lucide-react";
+import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 export default function ClickableImage(props: {
   src: string;
-  alt: string;
+  alt: string | Bilingual;
   sizes?: string;
   /** Mantidos por compatibilidade com os case studies existentes; ignorados —
    *  a imagem agora é exibida no tamanho/proporção original, sem corte. */
@@ -15,7 +16,9 @@ export default function ClickableImage(props: {
   aspectRatio?: string;
   priority?: boolean;
 }) {
-  const { src, alt, sizes = "(max-width: 1024px) 100vw, 1024px", priority = false } = props;
+  const { lang } = useLanguage();
+  const alt = typeof props.alt === "string" ? props.alt : tr(lang, props.alt);
+  const { src, sizes = "(max-width: 1024px) 100vw, 1024px", priority = false } = props;
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 

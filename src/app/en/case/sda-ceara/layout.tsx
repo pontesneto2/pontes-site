@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import CaseJsonLd from "@/components/case/CaseJsonLd";
 
 const title = "Case Study: SDA Ceará";
 const description =
-  "App + Web + Admin for the Ceará State Agrarian Development Secretariat: modular migration of a legacy system to production, with 1,000+ active users and 200+ concurrent logins orchestrated on Kubernetes.";
+  "App + Web + Admin for the Ceará State Agrarian Development Secretariat: modular migration of a legacy system to production, with 1,000+ active users and 300+ concurrent logins orchestrated on Kubernetes.";
 
 export const metadata: Metadata = {
   title,
@@ -40,5 +41,18 @@ export const metadata: Metadata = {
 };
 
 export default function EnCaseLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <CaseJsonLd
+        slug="sda-ceara"
+        headline={title}
+        description={description}
+        image="/images/capa-sda-app-v2.png"
+        datePublished="2026-07-20"
+        dateModified="2026-12-15"
+        lang="en"
+      />
+      {children}
+    </>
+  );
 }

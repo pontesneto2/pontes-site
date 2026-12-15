@@ -3,15 +3,19 @@
 import { FileText } from "lucide-react";
 import CaseHero from "@/components/case/CaseHero";
 import CaseContent from "@/components/case/CaseContent";
+import DiagramScroll from "@/components/case/DiagramScroll";
 import CaseCTA from "@/components/case/CaseCTA";
 import ClickableImage from "@/components/case/ClickableImage";
 import StandardSiteHeader from "@/components/StandardSiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { getCaseStudy } from "@/lib/case-studies";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
 
 /* ═══════════════════════════════════════════
    DADOS DO ESTUDO DE CASO: Sistema Escolar 2º CPM-CHMJ
    ═══════════════════════════════════════════ */
+
+const facts = getCaseStudy("sistema-escolar-policia");
 
 const heroData = {
   title: {
@@ -22,20 +26,17 @@ const heroData = {
     pt: "Sistema COM3 + Portal Aluno Online (SEDUC) + Ambiente EAD",
     en: "COM3 System + Aluno Online Portal (SEDUC) + EAD Environment",
   },
-  description: {
-    pt: "Sistema de gestão escolar do 2º Colégio da Polícia Militar Coronel Hervano Macêdo Júnior, desenvolvido enquanto atuei na Com3 Brasil. O Sistema COM3 cuida da gestão acadêmica e administrativa (boletim, comportamento, DAE), integrado ao portal Aluno Online da SEDUC e a um ambiente EAD próprio, com backend hospedado em nuvem AWS.",
-    en: "School management system for the 2nd Military Police School Coronel Hervano Macêdo Júnior, built while I worked at Com3 Brasil. The COM3 System handles academic and administrative management (report cards, behavior, DAE), integrated with SEDUC's Aluno Online portal and a dedicated EAD environment, with a backend hosted on AWS cloud infrastructure.",
-  },
-  tags: ["PHP", "Laravel", "C#", ".NET", "Angular", "PostgreSQL", "Docker", "Git", "Jira", "Grafana"],
+  description: facts.description,
+  metrics: facts.metrics,
 };
 
 const summaryData: Array<{ label: Bilingual; value: Bilingual }> = [
-  { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "Sistema Web+Admin / PWA", en: "Web+Admin System / PWA" } },
-  { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Desenvolvedor Full Stack", en: "Full Stack Developer" } },
-  { label: { pt: "Vínculo", en: "Affiliation" }, value: { pt: "Período na Com3 Brasil", en: "Time at Com3 Brasil" } },
-  { label: { pt: "Idealizadora", en: "Idealized by" }, value: { pt: "Com3 Brasil", en: "Com3 Brasil" } },
+  { label: { pt: "Tipo de projeto", en: "Project type" }, value: { pt: "Sistema Web + Admin", en: "Web + Admin System" } },
+  { label: { pt: "Papel exercido", en: "Role" }, value: { pt: "Desenvolvedor Full-Stack", en: "Full-Stack Developer" } },
+  facts.owner,
+  { label: { pt: "Plataformas", en: "Platforms" }, value: { pt: "Web + PWA", en: "Web + PWA" } },
   { label: { pt: "Status", en: "Status" }, value: { pt: "Em produção", en: "In production" } },
-  { label: { pt: "Duração", en: "Duration" }, value: { pt: "1,2 anos de produção", en: "1.2 years in production" } },
+  { label: { pt: "Duração", en: "Duration" }, value: { pt: "1,2 anos", en: "1.2 years" } },
 ];
 
 const challengesData = {
@@ -54,21 +55,18 @@ const challengesData = {
       en: "Ensuring the security of sensitive academic data (grades, behavior, minors' data) in the cloud",
     },
     {
-      pt: "Integrar múltiplos canais — Sistema COM3, portal Aluno Online da SEDUC e ambiente EAD — sob uma identidade única",
-      en: "Integrating multiple channels — the COM3 System, SEDUC's Aluno Online portal and the EAD environment — under a single identity",
+      pt: "Integrar o Sistema COM3, o portal Aluno Online da SEDUC e o ambiente EAD sob uma identidade única",
+      en: "Integrating the COM3 System, SEDUC's Aluno Online portal and the distance learning environment under a single identity",
     },
   ] as Bilingual[],
 };
 
 const kpisData: Array<{ text: Bilingual }> = [
-  { text: { pt: "2.350+ usuários ativos entre pais, alunos e equipe do colégio", en: "2,350+ active users among parents, students and school staff" } },
-  { text: { pt: "99,9% de uptime em período letivo", en: "99.9% uptime during the school year" } },
-  { text: { pt: "-40% de manutenção corretiva semanal após reestruturação do backend", en: "-40% weekly corrective maintenance after backend restructuring" } },
-  { text: { pt: "MVP entregue 2 meses antes do prazo previsto", en: "MVP delivered 2 months ahead of schedule" } },
-  { text: { pt: "Backend em nuvem AWS, com observabilidade via Grafana", en: "AWS cloud backend, with observability via Grafana" } },
+  { text: { pt: "Backend na AWS, com serviços em containers Docker separados por domínio", en: "Backend on AWS, with services in Docker containers split by domain" } },
+  { text: { pt: "PostgreSQL gerenciado, com backups automáticos", en: "Managed PostgreSQL, with automated backups" } },
+  { text: { pt: "Observabilidade com Grafana e alertas de indisponibilidade", en: "Observability with Grafana and downtime alerts" } },
+  { text: { pt: "Log de alteração de notas para auditoria", en: "Grade change log for auditing" } },
 ];
-
-const stackData = ["PHP", "Laravel", "C#", ".NET", "Angular", "PostgreSQL", "Docker", "Git", "Jira", "Grafana"];
 
 /* ═══════════════════════════════════════════
    ILUSTRAÇÃO: ARQUITETURA EM NUVEM (AWS)
@@ -77,7 +75,8 @@ const stackData = ["PHP", "Laravel", "C#", ".NET", "Angular", "PostgreSQL", "Doc
 function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <svg viewBox="0 0 800 440" className="w-full h-auto" role="img" aria-label="Diagrama da arquitetura em nuvem AWS do Sistema Escolar 2º CPM-CHMJ">
+    <DiagramScroll>
+    <svg viewBox="0 0 800 440" className="w-full h-auto" role="img" aria-label={tr(lang, { pt: "Diagrama da arquitetura em nuvem AWS do Sistema Escolar 2º CPM-CHMJ", en: "AWS cloud architecture diagram of the 2nd CPM-CHMJ School System" })}>
       <defs>
         <marker id="esc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6" />
@@ -125,8 +124,8 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       {/* Services row */}
       {[
-        { x: 410, title: "COM3 — PHP/Laravel", sub: t({ pt: "Boletim, comportamento, DAE", en: "Report card, behavior, DAE" }) },
-        { x: 560, title: "API — C# / .NET", sub: t({ pt: "Regras acadêmicas e integrações", en: "Academic rules and integrations" }) },
+        { x: 410, title: "COM3 · PHP/Laravel", sub: t({ pt: "Boletim, comportamento, DAE", en: "Report card, behavior, DAE" }) },
+        { x: 560, title: "API · C# / .NET", sub: t({ pt: "Regras e integrações", en: "Rules and integrations" }) },
       ].map((svc) => (
         <g key={svc.title}>
           <rect x={svc.x} y="128" width="140" height="66" rx="10" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.45)" />
@@ -147,10 +146,10 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
       {/* Frontend / Angular admin */}
       <rect x="228" y="222" width="150" height="52" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
       <text x="303" y="243" textAnchor="middle" fontSize="10.5" fill="#e4e4e7" fontWeight="600">
-        {t({ pt: "Painel Admin — Angular", en: "Admin Panel — Angular" })}
+        {t({ pt: "Painel Admin · Angular", en: "Admin Panel · Angular" })}
       </text>
       <text x="303" y="258" textAnchor="middle" fontSize="9" fill="#a1a1aa">
-        {t({ pt: "Perfis: colégio, SEDUC, professores", en: "Roles: school, SEDUC, teachers" })}
+        {t({ pt: "Colégio, SEDUC e professores", en: "School, SEDUC and teachers" })}
       </text>
       <line x1="303" y1="222" x2="303" y2="194" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#esc-arrow-dim)" />
 
@@ -167,7 +166,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
 
       <rect x="584" y="222" width="140" height="56" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" />
       <text x="654" y="244" textAnchor="middle" fontSize="10.5" fill="#e4e4e7" fontWeight="600">
-        {t({ pt: "Storage — EAD/Arquivos", en: "Storage — EAD/Files" })}
+        {t({ pt: "Storage · EAD/Arquivos", en: "Storage · EAD/Files" })}
       </text>
       <text x="654" y="259" textAnchor="middle" fontSize="9" fill="#a1a1aa">
         {t({ pt: "Conteúdo do ambiente EAD", en: "EAD environment content" })}
@@ -194,7 +193,7 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         {t({ pt: "Controle de acesso por perfil", en: "Role-based access control" })}
       </text>
       <text x="514" y="354" textAnchor="middle" fontSize="8.5" fill="#a1a1aa">
-        {t({ pt: "TLS ponta a ponta + backups isolados", en: "End-to-end TLS + isolated backups" })}
+        {t({ pt: "TLS + backups isolados", en: "TLS + isolated backups" })}
       </text>
 
       <line x1="654" y1="278" x2="654" y2="304" stroke="#71717a" strokeWidth="1.2" strokeDasharray="3 3" markerEnd="url(#esc-arrow-dim)" />
@@ -206,9 +205,10 @@ function ArchitectureDiagram({ lang }: { lang: "pt" | "en" }) {
         {t({ pt: "cpmce.com.br/ead2cpm", en: "cpmce.com.br/ead2cpm" })}
       </text>
       <text x="682" y="354" textAnchor="middle" fontSize="8.5" fill="#a1a1aa">
-        {t({ pt: "Acesso independente do colégio", en: "Independent school access" })}
+        {t({ pt: "Acesso próprio do colégio", en: "School's own access" })}
       </text>
     </svg>
+    </DiagramScroll>
   );
 }
 
@@ -220,17 +220,17 @@ function ShowcaseHero() {
   const { lang } = useLanguage();
   const t = (v: Bilingual) => tr(lang, v);
   return (
-    <div className="relative mx-auto max-w-6xl px-6 sm:px-8 -mt-4 mb-16">
+    <div className="relative mx-auto max-w-5xl px-6 sm:px-8 -mt-4 mb-16">
       <div className="relative overflow-hidden border border-white/10">
         <ClickableImage
           src="/images/sistema-escolar-policia-redesign-hero.png"
-          alt="Portal de sistemas do 2º CPM-CHMJ (Com3 Brasil)"
-          sizes="(max-width: 1024px) 100vw, 1152px"
+          alt={{ pt: "Portal de sistemas do 2º CPM-CHMJ (Com3 Brasil)", en: "2nd CPM-CHMJ systems portal (Com3 Brasil)" }}
+          sizes="(max-width: 1024px) 100vw, 1024px"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
         <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
             {t({ pt: "2º CPM-CHMJ · portal de sistemas", en: "2º CPM-CHMJ · systems portal" })}
           </span>
@@ -247,7 +247,7 @@ function ShowcaseHero() {
 function useSectionsData(lang: "pt" | "en") {
   const t = (v: Bilingual) => tr(lang, v);
 
-  const shot = (src: string, alt: string, caption: Bilingual) => (
+  const shot = (src: string, alt: string | Bilingual, caption: Bilingual) => (
     <figure key={src} className="overflow-hidden rounded-2xl border border-white/10">
       <ClickableImage src={src} alt={alt} sizes="(max-width: 1024px) 100vw, 800px" />
       <figcaption className="px-4 py-2.5 text-xs text-zinc-400 bg-white/[0.02] border-t border-white/[0.06]">
@@ -257,97 +257,6 @@ function useSectionsData(lang: "pt" | "en") {
   );
 
   return [
-    {
-      title: { pt: "Antes e Depois: Evolução da Tela Inicial", en: "Before and After: Home Screen Evolution" },
-      children: (
-        <>
-          <p>
-            {t({
-              pt: "Ao entrar no sistema, o usuário caía direto num menu azul sem nenhuma visão geral — só as abas de módulos, tela em branco até escolher o que abrir. Como protótipo para a próxima evolução do produto, desenhei uma tela inicial orientada a dados: indicadores-chave (alunos ativos, inadimplência, média geral, ocorrências da semana), gráfico de desempenho por série, status financeiro do mês, últimas ocorrências, próximos eventos e acesso rápido aos módulos — tudo visível sem precisar navegar.",
-              en: "On login, the user landed directly on a blank blue menu bar — no overview at all, just module tabs and an empty screen until you picked something to open. As a prototype for the product's next evolution, I designed a data-first home screen: key indicators (active students, delinquency, overall average, occurrences this week), a performance-by-grade chart, the month's financial status, latest occurrences, upcoming events and quick access to every module — all visible without navigating anywhere.",
-            })}
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {shot(
-              "/images/sistema-escolar-policia-antes.png",
-              "Tela inicial original do sistema: menu azul sem nenhuma visão geral",
-              { pt: "Antes — login cai direto no menu, sem visão geral nenhuma.", en: "Before — login drops straight into the menu, with no overview at all." }
-            )}
-            {shot(
-              "/images/sistema-escolar-policia-depois.png",
-              "Protótipo da nova tela inicial: dashboard com indicadores, gráficos, ocorrências e agenda",
-              { pt: "Depois — dashboard com indicadores, desempenho por série, financeiro, ocorrências e agenda.", en: "After — a dashboard with KPIs, performance by grade, finance, occurrences and agenda." }
-            )}
-          </div>
-
-          <p className="mt-6">
-            {t({
-              pt: "Também explorei uma variante com navegação lateral fixa, mantendo os mesmos indicadores e o mesmo acesso rápido aos módulos — útil para telas mais altas e para reduzir a distância entre menu e conteúdo em sessões longas de trabalho.",
-              en: "I also explored a variant with a fixed side navigation, keeping the same indicators and the same quick access to modules — useful for taller screens and for shortening the distance between menu and content during long work sessions.",
-            })}
-          </p>
-          <div className="mt-4">
-            {shot(
-              "/images/sistema-escolar-policia-depois-menu-lateral.png",
-              "Variante do protótipo com menu de navegação lateral fixo",
-              { pt: "Variante explorada com menu lateral fixo, mesmos indicadores e acessos rápidos.", en: "Explored variant with a fixed side menu, same indicators and quick access." }
-            )}
-          </div>
-
-          <p className="mt-6">
-            {t({
-              pt: "O mesmo dashboard também foi pensado para o PWA no celular, com o resumo do dia e os relatórios acessíveis na tela do próprio smartphone.",
-              en: "The same dashboard was also designed for the mobile PWA, with the day's summary and reports available right on the phone screen.",
-            })}
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-6">
-            <div className="w-full max-w-[220px]">
-              <figure className="overflow-hidden rounded-2xl border border-white/10">
-                <ClickableImage
-                  src="/images/sistema-escolar-policia-mobile-home.png"
-                  alt="Versão mobile do dashboard inicial do Sistema COM3"
-                  sizes="220px"
-                  aspectRatio="1320/2868"
-                  className="object-contain"
-                />
-                <figcaption className="px-3 py-2 text-xs text-zinc-400 bg-white/[0.02] border-t border-white/[0.06] text-center">
-                  {t({ pt: "Dashboard no PWA mobile", en: "Dashboard on the mobile PWA" })}
-                </figcaption>
-              </figure>
-            </div>
-            <div className="w-full max-w-[220px]">
-              <figure className="overflow-hidden rounded-2xl border border-white/10">
-                <ClickableImage
-                  src="/images/sistema-escolar-policia-mobile-relatorios.png"
-                  alt="Versão mobile da tela de relatórios do Sistema COM3"
-                  sizes="220px"
-                  aspectRatio="1320/2868"
-                  className="object-contain"
-                />
-                <figcaption className="px-3 py-2 text-xs text-zinc-400 bg-white/[0.02] border-t border-white/[0.06] text-center">
-                  {t({ pt: "Relatórios no PWA mobile", en: "Reports on the mobile PWA" })}
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <p className="mt-6">
-            {t({
-              pt: "O mesmo cuidado de redesenho se estendeu ao lançamento de notas: turma, disciplina e bimestre ficam sempre visíveis no topo, e a situação de cada aluno (aprovado, em recuperação, reprovado) é calculada e destacada por cor assim que as notas são digitadas — sem precisar salvar e abrir outra tela para conferir o resultado.",
-              en: "The same redesign care extended to grade entry: class, subject and bimester stay visible at the top, and each student's status (passed, in remediation, failed) is calculated and color-highlighted as soon as grades are typed in — no need to save and open another screen just to check the result.",
-            })}
-          </p>
-          <div className="mt-4">
-            {shot(
-              "/images/sistema-escolar-policia-lancamento-notas.png",
-              "Protótipo redesenhado da tela de Inserir/Atualizar Notas, com situação calculada em tempo real",
-              { pt: "Protótipo do lançamento de notas: situação (aprovado/recuperação/reprovado) calculada e destacada por cor.", en: "Grade-entry prototype: status (passed/remediation/failed) calculated and color-highlighted live." }
-            )}
-          </div>
-        </>
-      ),
-    },
     {
       title: { pt: "Contexto e Escopo", en: "Context and Scope" },
       children: (
@@ -360,15 +269,15 @@ function useSectionsData(lang: "pt" | "en") {
           </p>
 
           <div className="mt-6 rounded-2xl bg-white/[0.025] border border-white/[0.06] p-6">
-            <h4 className="text-sm font-semibold text-white mb-3">
+            <h3 className="text-sm font-semibold text-white mb-3">
               {t({ pt: "Módulos do portal de sistemas", en: "Modules on the systems portal" })}
-            </h4>
+            </h3>
             <ul className="space-y-2">
               {[
-                { pt: "Principal — acesso central a todos os sistemas do colégio", en: "Main — central access to all of the school's systems" },
-                { pt: "Boletim Escolar Online — acompanhamento de notas por pais e alunos", en: "Online Report Card — grade tracking for parents and students" },
-                { pt: "DAE — geração de guias para pagamento das mensalidades", en: "DAE — generating payment slips for tuition" },
-                { pt: "Comportamento — visualização dos selos disciplinares", en: "Behavior — viewing disciplinary badges" },
+                { pt: "Principal: acesso central a todos os sistemas do colégio", en: "Main: central access to all of the school's systems" },
+                { pt: "Boletim Escolar Online: acompanhamento de notas por pais e alunos", en: "Online Report Card: grade tracking for parents and students" },
+                { pt: "DAE: geração de guias para pagamento das mensalidades", en: "DAE: generating payment slips for tuition" },
+                { pt: "Comportamento: visualização dos selos disciplinares", en: "Behavior: viewing disciplinary badges" },
               ].map((item) => (
                 <li key={item.pt} className="flex items-start gap-3 text-sm text-zinc-300">
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
@@ -386,8 +295,8 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "Por trás do portal público, o núcleo COM3 usado pela secretaria e coordenação do colégio organiza sua área de trabalho em nove grupos funcionais — Administração, Financeiro, Coordenação, Comportamento, Agenda, Cadastro, Biblioteca, Notas e Relatórios — com um padrão de navegação em abas que mantém várias telas abertas ao mesmo tempo (ex.: Ocorrência, Professor, Atividades, Retirada e Boletim simultaneamente), evitando recarregamentos durante o trabalho da secretaria.",
-              en: "Behind the public portal, the COM3 core used by the school's front office and coordination team organizes its workspace into nine functional groups — Administration, Finance, Coordination, Behavior, Agenda, Registry, Library, Grades and Reports — with a tabbed navigation pattern that keeps several screens open at once (e.g. Occurrence, Teacher, Activities, Checkout and Report Card simultaneously), avoiding reloads during front-office work.",
+              pt: "Por trás do portal público está o núcleo COM3, usado pela secretaria e pela coordenação do colégio. Ele se organiza em nove grupos: Administração, Financeiro, Coordenação, Comportamento, Agenda, Cadastro, Biblioteca, Notas e Relatórios. A navegação em abas mantém várias telas abertas ao mesmo tempo e evita recarregamentos durante o trabalho.",
+              en: "Behind the public portal is the COM3 core, used by the school's front office and coordination team. It is organized into nine groups: Administration, Finance, Coordination, Behavior, Agenda, Registry, Library, Grades and Reports. Tabbed navigation keeps several screens open at once and avoids reloads during work.",
             })}
           </p>
 
@@ -427,84 +336,84 @@ function useSectionsData(lang: "pt" | "en") {
               },
             ].map((card) => (
               <div key={card.title.pt} className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5">
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
           </div>
 
-          <h4 className="mt-10 text-sm font-semibold text-white">
+          <h3 className="mt-10 text-sm font-semibold text-white">
             {t({ pt: "Comportamento: disciplina como dado mensurável", en: "Behavior: discipline as measurable data" })}
-          </h4>
+          </h3>
           <p className="mt-2">
             {t({
-              pt: "Sendo um colégio militarizado, o módulo Comportamento trata a disciplina como uma nota: cada ocorrência tem tipo, classificação, professor que encaminhou, pontuação, fase e situação — e um campo de \"Data para Entrega ao Comandante\", que embute a hierarquia militar diretamente no fluxo de aprovação. Um monitor acompanha reincidência e justificativas por aluno, e o ciclo é fechado por rotinas de geração e recálculo automático da nota de comportamento (CAD).",
-              en: "Being a militarized school, the Behavior module treats discipline as a grade: each occurrence has a type, classification, referring teacher, score, phase and status — plus a \"Date for Delivery to the Commander\" field, which embeds the military chain of command directly into the approval flow. A monitor tracks recurrence and justifications per student, and the cycle is closed by automatic behavior-grade (CAD) generation and recalculation routines.",
+              pt: "Como o colégio é militarizado, o módulo Comportamento trata a disciplina como uma nota: cada ocorrência tem tipo, classificação, professor que encaminhou, pontuação, fase e situação. O campo \"Data para Entrega ao Comandante\" leva a hierarquia militar para dentro do fluxo de aprovação. Um monitor acompanha reincidência e justificativas por aluno, e rotinas automáticas geram e recalculam a nota de comportamento (CAD).",
+              en: "Because it is a militarized school, the Behavior module treats discipline as a grade: each occurrence has a type, classification, referring teacher, score, phase and status. The \"Date for Delivery to the Commander\" field brings the military chain of command into the approval flow. A monitor tracks recurrence and justifications per student, and automatic routines generate and recalculate the behavior grade (CAD).",
             })}
           </p>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {shot(
               "/images/sistema-escolar-policia-ocorrencia-cad.png",
-              "Tela de Cadastro de Ocorrência do módulo Comportamento (CAD)",
+              { pt: "Tela de Cadastro de Ocorrência do módulo Comportamento (CAD)", en: "Occurrence registration screen in the Behavior module (CAD)" },
               { pt: "Cadastro de Ocorrência: pontuação, fase e a \"Data p/ Entrega ao Comandante\" que reflete a hierarquia militar do colégio.", en: "Occurrence registration: score, phase, and the \"Date for Delivery to the Commander\" field reflecting the school's military chain of command." }
             )}
             {shot(
               "/images/sistema-escolar-policia-justificativa.png",
-              "Tela de Consulta de Justificativa, com reincidência e situação por aluno",
+              { pt: "Tela de Consulta de Justificativa, com reincidência e situação por aluno", en: "Justification lookup screen, with recurrence and status per student" },
               { pt: "Consulta de Justificativa: reincidência, monitor responsável e status de justificativa por ocorrência.", en: "Justification Query: recurrence, responsible monitor and justification status per occurrence." }
             )}
           </div>
 
-          <h4 className="mt-10 text-sm font-semibold text-white">
+          <h3 className="mt-10 text-sm font-semibold text-white">
             {t({ pt: "Integrações externas: SIGE e DAE", en: "External integrations: SIGE and DAE" })}
-          </h4>
+          </h3>
           <p className="mt-2">
             {t({
-              pt: "Cada aluno carrega um código externo SIGE (com rotina própria de correção), provavelmente vinculado ao Sistema Integrado de Gestão Escolar da rede estadual, o que sugere interoperabilidade direta com bases do governo do Ceará. O módulo Financeiro fecha esse ciclo emitindo DAE para cota escolar e matrícula — o mesmo documento usado para arrecadação estadual — e o status de pré-matrícula acompanha confirmação e pagamento lado a lado.",
-              en: "Every student carries an external SIGE code (with its own correction routine), most likely tied to the state network's integrated school management system — pointing to direct interoperability with Ceará state government databases. The Finance module closes that loop by issuing DAE for school fees and enrollment — the same document used for state revenue collection — with pre-enrollment status tracking confirmation and payment side by side.",
+              pt: "Cada aluno carrega o código do SIGE, o Sistema Integrado de Gestão Escolar da rede estadual, com uma rotina própria de correção. O módulo Financeiro emite o DAE da cota escolar e da matrícula, o mesmo documento usado na arrecadação estadual, e a pré-matrícula acompanha confirmação e pagamento lado a lado.",
+              en: "Each student carries a code from SIGE, the state school network's integrated management system, with its own correction routine. The Finance module issues the DAE for school fees and enrollment, the same document used for state revenue collection, and pre-enrollment tracks confirmation and payment side by side.",
             })}
           </p>
 
-          <h4 className="mt-10 text-sm font-semibold text-white">
+          <h3 className="mt-10 text-sm font-semibold text-white">
             {t({ pt: "Avaliação, biblioteca e cadastro", en: "Grading, library and registry" })}
-          </h4>
+          </h3>
           <p className="mt-2">
             {t({
-              pt: "A avaliação segue um modelo de quatro bimestres consolidados em duas notas semestrais, com nomenclatura própria (NA, VE, MVE, VC) para compor a média final e o resultado (ex.: 8,78 → \"APROVADO\"). A Biblioteca controla um ciclo convencional de empréstimo integrado à base de alunos, e o Cadastro sustenta fichas completas — a de professor, por exemplo, inclui CPF, grau de instrução, estado civil, cor/raça, religião e endereço detalhado (UF, município, distrito, CEP).",
-              en: "Grading follows a four-bimester model consolidated into two semester grades, with its own nomenclature (NA, VE, MVE, VC) feeding into the final average and result (e.g. 8.78 → \"PASSED\"). The Library runs a conventional loan cycle integrated with the student base, and the Registry backs full records — the teacher record, for instance, includes CPF, education level, marital status, race/ethnicity, religion and a detailed address (state, municipality, district, ZIP code).",
+              pt: "A avaliação segue quatro bimestres consolidados em duas notas semestrais, com nomenclatura própria (NA, VE, MVE, VC) para compor a média final e o resultado. A Biblioteca controla empréstimos e devoluções integrados à base de alunos, e o Cadastro mantém as fichas completas de alunos, responsáveis e professores.",
+              en: "Grading follows four bimesters consolidated into two semester grades, with its own nomenclature (NA, VE, MVE, VC) feeding the final average and result. The Library manages loans and returns integrated with the student base, and the Registry keeps full records of students, guardians and teachers.",
             })}
           </p>
 
-          <h4 className="mt-10 text-sm font-semibold text-white">
+          <h3 className="mt-10 text-sm font-semibold text-white">
             {t({ pt: "Agenda e parametrização", en: "Agenda and configuration" })}
-          </h4>
+          </h3>
           <p className="mt-2">
             {t({
-              pt: "O módulo Agenda registra, por disciplina e turma, o conteúdo e as atividades de cada aula — incluindo tarefa de casa —, enquanto o sistema permite parametrizar textos e mensagens exibidos no boletim por bimestre (ex.: prazos de recurso, orientações de ajuste de nota), evitando alterações manuais recorrentes em cada período de fechamento.",
-              en: "The Agenda module logs class content and activities — including homework — by subject and class, while the system lets staff configure report-card texts and messages per bimester (e.g. appeal deadlines, grade-adjustment guidance), avoiding recurring manual edits at each closing period.",
+              pt: "O módulo Agenda registra, por disciplina e turma, o conteúdo e as atividades de cada aula, incluindo a tarefa de casa. Os textos e as mensagens do boletim também são configuráveis por bimestre (prazos de recurso, orientações de ajuste de nota), o que evita alterações manuais a cada fechamento.",
+              en: "The Agenda module logs the content and activities of each class by subject and group, including homework. Report card texts and messages are also configurable per bimester (appeal deadlines, grade-adjustment guidance), which avoids manual changes at each closing.",
             })}
           </p>
 
-          <h4 className="mt-10 text-sm font-semibold text-white">
+          <h3 className="mt-10 text-sm font-semibold text-white">
             {t({ pt: "Auditoria e rastreabilidade", en: "Audit and traceability" })}
-          </h4>
+          </h3>
           <p className="mt-2">
             {t({
-              pt: "O módulo Relatórios reforça o caráter de prestação de contas do sistema: além de boletins e recortes pedagógico, financeiro e de secretaria, mantém um Log de Alteração de Notas dedicado à auditoria — relevante para um sistema que lida com dados acadêmicos e disciplinares de menores de idade.",
-              en: "The Reports module reinforces the system's accountability posture: beyond report cards and pedagogical, financial and front-office cuts, it keeps a dedicated Grade Change Log for auditing — important for a system handling academic and disciplinary data of minors.",
+              pt: "Além de boletins e recortes pedagógico, financeiro e de secretaria, o módulo Relatórios mantém um Log de Alteração de Notas dedicado à auditoria, necessário em um sistema que lida com dados acadêmicos e disciplinares de menores de idade.",
+              en: "Beyond report cards and pedagogical, financial and front-office views, the Reports module keeps a Grade Change Log for auditing, which a system handling academic and disciplinary data of minors needs.",
             })}
           </p>
 
           <p className="mt-6">
             {t({
-              pt: "Como protótipo de evolução desse módulo, também desenhei um modelo de boletim individual pronto para impressão/PDF — com dados de matrícula e responsável, notas por disciplina e bimestre, frequência e comportamento consolidados, e um código de autenticidade para validação do documento emitido eletronicamente.",
-              en: "As a prototype evolution of this module, I also designed an individual report-card template ready for print/PDF — with enrollment and guardian data, per-subject/per-bimester grades, consolidated attendance and behavior, and an authenticity code to validate the electronically issued document.",
+              pt: "Como protótipo de evolução desse módulo, desenhei um modelo de boletim individual pronto para impressão ou PDF, com dados de matrícula e responsável, notas por disciplina e bimestre, frequência, comportamento e um código de autenticidade para validar o documento.",
+              en: "As a prototype for this module's evolution, I designed an individual report card ready for print or PDF, with enrollment and guardian data, grades by subject and bimester, attendance, behavior and an authenticity code to validate the document.",
             })}
           </p>
           <div className="mt-4">
             {shot(
               "/images/sistema-escolar-policia-boletim-personalizado.png",
-              "Protótipo de boletim individual para impressão, com código de autenticidade",
+              { pt: "Protótipo de boletim individual para impressão, com código de autenticidade", en: "Individual print-ready report card prototype, with authenticity code" },
               { pt: "Protótipo de boletim individual para impressão, com código de autenticidade do documento.", en: "Individual print-ready report card prototype, with a document authenticity code." }
             )}
           </div>
@@ -515,8 +424,99 @@ function useSectionsData(lang: "pt" | "en") {
             className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-sm font-semibold shadow-lg shadow-violet-500/20 hover:shadow-violet-500/35 hover:scale-[1.03] transition-all duration-300"
           >
             <FileText className="h-4 w-4" />
-            {t({ pt: "Ver boletim completo (com opção de exportar PDF)", en: "View full report card (with PDF export)" })}
+            {t({ pt: "Ver boletim completo em PDF", en: "View full report card as PDF" })}
           </a>
+        </>
+      ),
+    },
+    {
+      title: { pt: "Antes e Depois: Evolução da Tela Inicial", en: "Before and After: Home Screen Evolution" },
+      children: (
+        <>
+          <p>
+            {t({
+              pt: "Ao entrar no sistema, o usuário caía em um menu azul, só com as abas dos módulos e a tela em branco até escolher o que abrir. Como protótipo para a próxima evolução do produto, desenhei uma tela inicial orientada a dados, com alunos ativos, inadimplência, média geral, ocorrências da semana, desempenho por série, status financeiro do mês, próximos eventos e acesso rápido aos módulos.",
+              en: "On login, users landed on a blue menu with only the module tabs and a blank screen until they chose something to open. As a prototype for the product's next evolution, I designed a data-first home screen, with active students, delinquency, overall average, the week's occurrences, performance by grade, the month's financial status, upcoming events and quick access to the modules.",
+            })}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {shot(
+              "/images/sistema-escolar-policia-antes.png",
+              { pt: "Tela inicial original do sistema: menu azul sem nenhuma visão geral", en: "Original home screen: blue menu with no overview" },
+              { pt: "Antes: o login leva direto ao menu, sem visão geral.", en: "Before: login leads straight to the menu, with no overview." }
+            )}
+            {shot(
+              "/images/sistema-escolar-policia-depois.png",
+              { pt: "Protótipo da nova tela inicial: dashboard com indicadores, gráficos, ocorrências e agenda", en: "New home screen prototype: dashboard with indicators, charts, occurrences and agenda" },
+              { pt: "Depois: protótipo com indicadores, desempenho por série, financeiro, ocorrências e agenda.", en: "After: prototype with indicators, performance by grade, finance, occurrences and agenda." }
+            )}
+          </div>
+
+          <p className="mt-6">
+            {t({
+              pt: "Também explorei uma variante com navegação lateral fixa, com os mesmos indicadores e acessos rápidos. Ela funciona melhor em telas mais altas e encurta a distância entre menu e conteúdo em sessões longas de trabalho.",
+              en: "I also explored a variant with fixed side navigation, with the same indicators and quick access. It works better on taller screens and shortens the distance between menu and content during long work sessions.",
+            })}
+          </p>
+          <div className="mt-4">
+            {shot(
+              "/images/sistema-escolar-policia-depois-menu-lateral.png",
+              { pt: "Variante do protótipo com menu de navegação lateral fixo", en: "Prototype variant with a fixed side navigation menu" },
+              { pt: "Variante explorada com menu lateral fixo, mesmos indicadores e acessos rápidos.", en: "Explored variant with a fixed side menu, same indicators and quick access." }
+            )}
+          </div>
+
+          <p className="mt-6">
+            {t({
+              pt: "O mesmo dashboard também foi pensado para o PWA no celular, com o resumo do dia e os relatórios acessíveis na tela do próprio smartphone.",
+              en: "The same dashboard was also designed for the mobile PWA, with the day's summary and reports available right on the phone screen.",
+            })}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-6">
+            <div className="w-full max-w-[220px]">
+              <figure className="overflow-hidden rounded-2xl border border-white/10">
+                <ClickableImage
+                  src="/images/sistema-escolar-policia-mobile-home.png"
+                  alt={{ pt: "Versão mobile do dashboard inicial do Sistema COM3", en: "Mobile version of the COM3 System home dashboard" }}
+                  sizes="220px"
+                  aspectRatio="1320/2868"
+                  className="object-contain"
+                />
+                <figcaption className="px-3 py-2 text-xs text-zinc-400 bg-white/[0.02] border-t border-white/[0.06] text-center">
+                  {t({ pt: "Dashboard no PWA mobile", en: "Dashboard on the mobile PWA" })}
+                </figcaption>
+              </figure>
+            </div>
+            <div className="w-full max-w-[220px]">
+              <figure className="overflow-hidden rounded-2xl border border-white/10">
+                <ClickableImage
+                  src="/images/sistema-escolar-policia-mobile-relatorios.png"
+                  alt={{ pt: "Versão mobile da tela de relatórios do Sistema COM3", en: "Mobile version of the COM3 System reports screen" }}
+                  sizes="220px"
+                  aspectRatio="1320/2868"
+                  className="object-contain"
+                />
+                <figcaption className="px-3 py-2 text-xs text-zinc-400 bg-white/[0.02] border-t border-white/[0.06] text-center">
+                  {t({ pt: "Relatórios no PWA mobile", en: "Reports on the mobile PWA" })}
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <p className="mt-6">
+            {t({
+              pt: "O redesenho chegou também ao lançamento de notas: turma, disciplina e bimestre ficam sempre visíveis no topo, e a situação de cada aluno (aprovado, em recuperação, reprovado) é calculada e destacada por cor assim que a nota é digitada, sem precisar salvar e abrir outra tela.",
+              en: "The redesign also covered grade entry: class, subject and bimester stay visible at the top, and each student's status (passed, in remediation, failed) is calculated and color-highlighted as soon as the grade is typed, with no need to save and open another screen.",
+            })}
+          </p>
+          <div className="mt-4">
+            {shot(
+              "/images/sistema-escolar-policia-lancamento-notas.png",
+              { pt: "Protótipo redesenhado da tela de Inserir/Atualizar Notas, com situação calculada em tempo real", en: "Redesigned prototype of the grade entry screen, with status calculated in real time" },
+              { pt: "Protótipo do lançamento de notas: situação (aprovado/recuperação/reprovado) calculada e destacada por cor.", en: "Grade-entry prototype: status (passed/remediation/failed) calculated and color-highlighted live." }
+            )}
+          </div>
         </>
       ),
     },
@@ -526,8 +526,8 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "O ecossistema do 2º CPM-CHMJ é composto por três frentes que precisam conversar entre si sem se confundir para o usuário final: o portal de Sistemas (Com3 Brasil), o portal do Aluno — que mostra a interação entre colégio, pais e alunos — e o Ambiente Virtual de Aprendizagem (EAD).",
-              en: "The 2nd CPM-CHMJ ecosystem is made up of three fronts that need to talk to each other without confusing the end user: the Systems portal (Com3 Brasil), the Student portal — which shows the interaction between school, parents and students — and the Virtual Learning Environment (EAD).",
+              pt: "O usuário do 2º CPM-CHMJ circula por três frentes: o portal de Sistemas (Com3 Brasil), o portal do Aluno, que mostra a interação entre colégio, pais e alunos, e o Ambiente Virtual de Aprendizagem (EAD). O desafio foi fazer as três conversarem sem confundir quem usa.",
+              en: "A 2nd CPM-CHMJ user moves between three fronts: the Systems portal (Com3 Brasil), the Student portal, which shows the interaction between school, parents and students, and the Virtual Learning Environment (EAD). The challenge was getting the three to work together without confusing the people using them.",
             })}
           </p>
 
@@ -535,7 +535,7 @@ function useSectionsData(lang: "pt" | "en") {
             {[
               {
                 title: { pt: "Boletim e Comportamento", en: "Report Card and Behavior" },
-                desc: { pt: "Plataforma Sistemas CPMCE — Com3 Brasil, para verificar notas e selos disciplinares.", en: "Sistemas CPMCE — Com3 Brasil platform, to check grades and disciplinary badges." },
+                desc: { pt: "Plataforma Sistemas CPMCE (Com3 Brasil), para verificar notas e selos disciplinares.", en: "Sistemas CPMCE platform (Com3 Brasil), to check grades and disciplinary badges." },
                 href: "https://com3brasil.com.br/cpmce/sistemas/",
               },
               {
@@ -556,7 +556,7 @@ function useSectionsData(lang: "pt" | "en") {
                 rel="noopener noreferrer"
                 className="block rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300"
               >
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </a>
             ))}
@@ -565,7 +565,7 @@ function useSectionsData(lang: "pt" | "en") {
       ),
     },
     {
-      title: { pt: "Arquitetura e Segurança em Nuvem (AWS)", en: "Cloud Architecture and Security (AWS)" },
+      title: { pt: "Arquitetura e Infraestrutura", en: "Architecture and Infrastructure" },
       children: (
         <>
           <p>
@@ -591,7 +591,7 @@ function useSectionsData(lang: "pt" | "en") {
               },
               {
                 title: { pt: "Tráfego criptografado", en: "Encrypted traffic" },
-                desc: { pt: "TLS de ponta a ponta entre clientes (PWA/Web) e o load balancer, protegendo dados sensíveis em trânsito.", en: "End-to-end TLS between clients (PWA/Web) and the load balancer, protecting sensitive data in transit." },
+                desc: { pt: "TLS entre os clientes (PWA/Web) e o load balancer, protegendo dados sensíveis em trânsito.", en: "TLS between clients (PWA/Web) and the load balancer, protecting sensitive data in transit." },
               },
               {
                 title: { pt: "Observabilidade com Grafana", en: "Observability with Grafana" },
@@ -606,7 +606,7 @@ function useSectionsData(lang: "pt" | "en") {
                 key={card.title.pt}
                 className="group rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300"
               >
-                <h4 className="text-sm font-semibold text-white">{t(card.title)}</h4>
+                <h3 className="text-sm font-semibold text-white">{t(card.title)}</h3>
                 <p className="mt-2 text-sm text-zinc-300 leading-relaxed">{t(card.desc)}</p>
               </div>
             ))}
@@ -666,14 +666,14 @@ function useSectionsData(lang: "pt" | "en") {
         <>
           <p>
             {t({
-              pt: "Por lidar com dados de estudantes — muitos menores de idade — o sistema trata segurança e privacidade como requisito de primeira ordem, ao lado da observabilidade que mantém a operação escolar previsível.",
-              en: "Because it handles student data — many of them minors — the system treats security and privacy as a first-order requirement, alongside the observability that keeps school operations predictable.",
+              pt: "O sistema lida com dados de estudantes, muitos deles menores de idade. Por isso segurança e privacidade foram requisitos desde o início, junto com a observabilidade que mantém a operação escolar previsível.",
+              en: "The system handles student data, and many of those students are minors. That's why security and privacy were requirements from the start, along with the observability that keeps school operations predictable.",
             })}
           </p>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               {
-                label: { pt: "Segurança & Privacidade", en: "Security & Privacy" },
+                label: { pt: "Segurança e privacidade", en: "Security and privacy" },
                 items: [
                   { pt: "Acesso controlado por perfil: aluno, responsável, professor, coordenação e admin", en: "Role-based access: student, guardian, teacher, coordination and admin" },
                   { pt: "Dados de menores tratados sob princípios de LGPD: minimização e acesso restrito por papel", en: "Minors' data handled under LGPD principles: minimization and role-restricted access" },
@@ -690,7 +690,7 @@ function useSectionsData(lang: "pt" | "en") {
                 ],
               },
               {
-                label: { pt: "Decisões & trade-offs", en: "Decisions & trade-offs" },
+                label: { pt: "Decisões e trade-offs", en: "Decisions and trade-offs" },
                 items: [
                   { pt: "PWA em vez de app nativo: um código, alcance multiplataforma e MVP entregue 2 meses antes do prazo", en: "PWA instead of a native app: one codebase, cross-platform reach and an MVP delivered 2 months ahead of schedule" },
                   { pt: "Laravel/PHP + serviços .NET/C# + front Angular pela integração com o ecossistema COM3/SEDUC", en: "Laravel/PHP + .NET/C# services + Angular front, for integration with the COM3/SEDUC ecosystem" },
@@ -699,7 +699,7 @@ function useSectionsData(lang: "pt" | "en") {
               },
             ].map((col) => (
               <div key={col.label.pt} className="rounded-2xl bg-white/[0.025] border border-white/[0.06] p-5">
-                <h4 className="text-sm font-semibold text-white mb-3">{t(col.label)}</h4>
+                <h3 className="text-sm font-semibold text-white mb-3">{t(col.label)}</h3>
                 <ul className="space-y-2">
                   {col.items.map((it) => (
                     <li key={it.pt} className="flex items-start gap-2.5 text-sm text-zinc-300 leading-relaxed">
@@ -716,12 +716,13 @@ function useSectionsData(lang: "pt" | "en") {
     },
     {
       title: { pt: "Impacto do Projeto", en: "Project Impact" },
+      kind: "impact" as const,
       children: (
         <>
           <p>
             {t({
-              pt: "O Sistema Escolar do 2º CPM-CHMJ sustenta hoje mais de 2.350 usuários ativos entre pais, alunos e equipe do colégio, com 99,9% de uptime durante o período letivo. A infraestrutura em nuvem AWS e a integração entre COM3, Aluno Online (SEDUC) e o ambiente EAD deram ao colégio um ecossistema digital único para gestão acadêmica, comportamental e financeira.",
-              en: "The 2nd CPM-CHMJ school system now sustains over 2,350 active users among parents, students and school staff, with 99.9% uptime during the school year. AWS cloud infrastructure and the integration between COM3, Aluno Online (SEDUC) and the EAD environment gave the school a single digital ecosystem for academic, behavioral and financial management.",
+              pt: "O Sistema Escolar do 2º CPM-CHMJ sustenta mais de 2.350 usuários ativos entre pais, alunos e equipe do colégio, com 99,9% de uptime durante o período letivo. Com a infraestrutura na AWS e a integração entre COM3, Aluno Online (SEDUC) e EAD, o colégio passou a ter a gestão acadêmica, comportamental e financeira no mesmo ecossistema.",
+              en: "The 2nd CPM-CHMJ school system sustains over 2,350 active users among parents, students and school staff, with 99.9% uptime during the school year. With the AWS infrastructure and the integration between COM3, Aluno Online (SEDUC) and the distance learning environment, the school now has academic, behavioral and financial management in the same ecosystem.",
             })}
           </p>
         </>
@@ -767,14 +768,10 @@ export default function SistemaEscolarPoliciaCasePage() {
         {/* ── CONTEÚDO ── */}
         <CaseContent
           summary={summaryData}
-          intro={{
-            pt: "O Sistema Escolar do 2º CPM-CHMJ integra gestão acadêmica, comportamental e financeira em um único ecossistema — Sistema COM3, portal Aluno Online da SEDUC e ambiente EAD — com backend robusto e seguro hospedado em nuvem AWS.",
-            en: "The 2nd CPM-CHMJ school system integrates academic, behavioral and financial management into a single ecosystem — the COM3 System, SEDUC's Aluno Online portal and an EAD environment — backed by a robust, secure AWS cloud backend.",
-          }}
           sections={sectionsData}
           challenges={challengesData}
           kpis={kpisData}
-          stack={stackData}
+          stack={facts.stack}
         />
 
         {/* ── CTA ── */}

@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Linkedin, Quote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Linkedin, Quote } from "lucide-react";
+import { FaLinkedinIn } from "react-icons/fa6";
 import { motion } from "framer-motion";
 import { useLanguage, tr, type Bilingual } from "@/lib/language-context";
+import { useActiveSlideHeight } from "@/lib/use-active-slide-height";
 import testimonials from "@/data/testimonials.json";
 import SegmentedProgress from "@/components/SegmentedProgress";
 
@@ -17,20 +19,32 @@ type Testimonial = {
 
 const RECOMMENDATIONS_URL = "https://www.linkedin.com/in/fcopts/details/recommendations/?detailScreenTabIndex=0";
 
-function TestimonialContent({ item }: { item: Testimonial }) {
+function TestimonialContent({ item, active }: { item: Testimonial; active: boolean }) {
   const { lang } = useLanguage();
   const text = tr(lang, item.text);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+
+  // Below lg the text is cut at six lines; "Ler mais" only shows up when something was cut.
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el || expanded) return;
+    const observer = new ResizeObserver(() => setClamped(el.scrollHeight > el.clientHeight + 1));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+
+  useEffect(() => {
+    if (!active) setExpanded(false);
+  }, [active]);
 
   return (
-    <div className="flex h-full flex-col justify-center">
-      <p className="text-sm text-zinc-300 leading-relaxed">
-        &ldquo;{text}&rdquo;
-      </p>
-
-      <div className="mt-6 flex items-start gap-3">
-        <div className="relative h-10 w-10 rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 border border-white/10 flex items-center justify-center text-sm font-bold text-white shrink-0 overflow-hidden">
+    <figure className="grid items-start gap-6 lg:h-full lg:grid-cols-[minmax(200px,300px)_1fr] lg:items-center lg:gap-12">
+      <figcaption className="order-2 flex items-center gap-4 lg:order-1">
+        <div className="relative h-14 w-14 md:h-16 md:w-16 rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 border border-white/10 flex items-center justify-center text-base font-bold text-white shrink-0 overflow-hidden">
           {item.photo ? (
-            <Image src={item.photo} alt={item.name} fill sizes="40px" className="object-cover" />
+            <Image src={item.photo} alt={item.name} fill sizes="64px" className="object-cover" />
           ) : (
             item.name
               .split(" ")
@@ -41,19 +55,34 @@ function TestimonialContent({ item }: { item: Testimonial }) {
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm font-semibold text-zinc-100 truncate">
-              {item.name}
-            </span>
+            <span className="text-base font-semibold text-zinc-100">{item.name}</span>
             <Linkedin className="h-3.5 w-3.5 text-[#0A66C2] shrink-0" />
           </div>
-          <p className="text-[13px] text-zinc-400 mt-0.5 leading-snug">
-            {item.role}
-          </p>
+          <p className="text-[13px] text-zinc-400 mt-0.5 leading-snug lg:line-clamp-3">{item.role}</p>
         </div>
-      </div>
-    </div>
+      </figcaption>
+
+      <blockquote className="order-1 text-base text-zinc-200 leading-relaxed md:pr-14 lg:order-2 lg:border-l lg:border-white/10 lg:pl-12">
+        <p ref={textRef} className={expanded ? undefined : "line-clamp-6 lg:line-clamp-none"}>
+          &ldquo;{text}&rdquo;
+        </p>
+        {(clamped || expanded) && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-violet-300 transition-colors hover:text-violet-200 lg:hidden"
+          >
+            {expanded ? tr(lang, { pt: "Ler menos", en: "Read less" }) : tr(lang, { pt: "Ler mais", en: "Read more" })}
+          </button>
+        )}
+      </blockquote>
+    </figure>
   );
 }
+
+const ARROW_CLASS =
+  "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 transition-colors hover:border-fuchsia-400/40 hover:bg-fuchsia-500/10 hover:text-fuchsia-300";
 
 const LOOP_TRIGGER_PX = 60;
 const LOOP_LOCK_MS = 600;
@@ -63,6 +92,7 @@ export default function Testimonials() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const items = testimonials as Testimonial[];
+  const railHeight = useActiveSlideHeight(scrollRef, currentIndex, "(max-width: 1023px)");
   const wheelAccumRef = useRef(0);
   const wheelResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -101,6 +131,13 @@ export default function Testimonials() {
     }, LOOP_LOCK_MS);
   };
 
+  const goTo = (index: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = (index + items.length) % items.length;
+    el.scrollTo({ left: (el.children[next] as HTMLElement).offsetLeft, behavior: "smooth" });
+  };
+
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX <= 0 || !isAtEnd()) {
       wheelAccumRef.current = 0;
@@ -136,14 +173,11 @@ export default function Testimonials() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
-      className="h-full min-w-0"
+      className="min-w-0"
     >
-      <div className="relative flex h-full flex-col min-w-0 rounded-3xl border border-white/10 bg-gradient-to-br from-black/80 via-[#0a141f]/80 to-black/80 backdrop-blur-xl shadow-2xl overflow-hidden p-6 md:p-8">
+      <div className="relative min-w-0 rounded-3xl border border-white/10 bg-gradient-to-br from-black/80 via-[#0a141f]/80 to-black/80 backdrop-blur-xl shadow-2xl overflow-hidden p-6 md:px-10 md:py-9">
         <div className="absolute inset-0 bg-gradient-to-br from-[#0A66C2]/5 via-transparent to-violet-500/5 pointer-events-none" />
-        <span className="absolute top-6 left-6 inline-flex items-center justify-center h-9 w-9 rounded-lg bg-[#0A66C2]">
-          <Linkedin className="h-5 w-5 text-white" />
-        </span>
-        <Quote className="absolute top-6 right-6 h-8 w-8 text-fuchsia-400" />
+        <Quote className="absolute top-8 right-10 hidden h-8 w-8 text-fuchsia-400 md:block" />
 
         <div
           ref={scrollRef}
@@ -151,35 +185,59 @@ export default function Testimonials() {
           onWheel={handleWheel}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative grid grid-flow-col [grid-auto-columns:100%] gap-6 flex-1 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          style={{ height: railHeight }}
+          className="relative grid grid-flow-col [grid-auto-columns:100%] items-start lg:items-stretch gap-6 overflow-y-hidden transition-[height] duration-300 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {items.map((item) => (
+          {items.map((item, index) => (
             <div key={item.name} className="snap-start min-w-0">
-              <TestimonialContent item={item} />
+              <TestimonialContent item={item} active={index === currentIndex} />
             </div>
           ))}
         </div>
 
-        <div className="relative mt-6">
-          <SegmentedProgress total={items.length} current={currentIndex} />
+        <div className="relative mt-6 lg:mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <a
+            href={RECOMMENDATIONS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={tr(lang, { pt: "Ver recomendações no LinkedIn", en: "View recommendations on LinkedIn" })}
+            aria-label={tr(lang, { pt: "Ver recomendações no LinkedIn", en: "View recommendations on LinkedIn" })}
+            className="group inline-flex h-11 w-11 items-center justify-start"
+          >
+            <FaLinkedinIn
+              aria-hidden="true"
+              className="h-9 w-9 rounded-lg bg-[#0A66C2] p-2 text-white transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
+            />
+          </a>
 
-          <div className="mt-3 flex items-center justify-center gap-2">
+          <div className="order-last w-full md:order-none md:w-auto md:max-w-md md:flex-1">
+            <SegmentedProgress total={items.length} current={currentIndex} />
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => goTo(currentIndex - 1)}
+              aria-label={tr(lang, { pt: "Recomendação anterior", en: "Previous recommendation" })}
+              className={ARROW_CLASS}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
             <p
-              className="text-lg font-semibold leading-none tabular-nums"
+              className="w-11 text-center text-lg font-semibold leading-none tabular-nums"
               style={{ fontFamily: "var(--font-space-grotesk)", color: "#e879f9" }}
+              aria-live="polite"
             >
               {currentIndex + 1}/{items.length}
             </p>
-            <a
-              href={RECOMMENDATIONS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={tr(lang, { pt: "Ver recomendação completa no LinkedIn", en: "View full recommendation on LinkedIn" })}
-              aria-label={tr(lang, { pt: "Ver recomendação completa no LinkedIn", en: "View full recommendation on LinkedIn" })}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 hover:border-[#0A66C2]/50 hover:bg-[#0A66C2]/10 hover:text-[#4a9eea] transition-colors"
+            <button
+              type="button"
+              onClick={() => goTo(currentIndex + 1)}
+              aria-label={tr(lang, { pt: "Próxima recomendação", en: "Next recommendation" })}
+              className={ARROW_CLASS}
             >
-              <ExternalLink className="h-3 w-3" />
-            </a>
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>
