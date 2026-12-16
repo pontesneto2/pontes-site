@@ -280,7 +280,7 @@ export default function Page() {
     placeholder?: boolean;
     private?: boolean;
     ctaLabel?: Bilingual;
-    onAppStores?: boolean;
+    playStoreLink?: string;
     secondaryLink?: { url: string; label: Bilingual; icon: LucideIcon };
     blurb: Bilingual;
     category: Bilingual[];
@@ -296,7 +296,7 @@ export default function Page() {
       link: "https://apps.apple.com/br/app/sda-cear%C3%A1/id1465592742",
       ...fromCaseStudy("sda-ceara"),
       ctaLabel: { pt: "Confira nas lojas", en: "Get the app" },
-      onAppStores: true,
+      playStoreLink: "https://play.google.com/store/apps/details?id=br.gov.ceara.sda",
       category: [{ pt: "Aplicativo Mobile Nativo", en: "Native Mobile App" }, { pt: "Sistema Web+Admin", en: "Web System+Admin" }],
       thumb: "/images/capa-sda-app-v2.png",
       bgClass: FEATURED_PROJECT_BG,
@@ -647,12 +647,20 @@ export default function Page() {
   }, [projectFilter]);
 
 
+  // O texto "Confira nas lojas" abre a loja do aparelho de quem visita.
+  const [isAndroid, setIsAndroid] = useState(false);
+  useEffect(() => setIsAndroid(/android/i.test(navigator.userAgent)), []);
+
   const renderProjectCta = (project: (typeof featuredProjects)[number]) => {
     const primaryClass =
       "group/cta inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-400/[0.12] px-3 lg:px-3.5 text-[13px] font-medium text-white transition-colors duration-200 hover:border-violet-300/40 hover:bg-violet-400/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300";
     const quietClass =
       "inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-xl px-2 text-[13px] font-medium text-zinc-400 transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300";
     const iconClass = "h-3.5 w-3.5 shrink-0";
+    const storesClass =
+      "inline-flex rounded-xl border border-violet-300/20 bg-violet-400/[0.12] text-[13px] font-medium text-white transition-colors duration-200 hover:border-violet-300/40 hover:bg-violet-400/25";
+    const storeLinkClass =
+      "inline-flex min-h-[42px] sm:min-h-[36px] items-center transition-colors duration-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300";
 
     const unavailable = project.discontinued
       ? t({ pt: "Descontinuado", en: "Discontinued" })
@@ -664,21 +672,45 @@ export default function Page() {
 
     return (
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
-        {project.link && !unavailable && (
+        {project.link && !unavailable && project.playStoreLink && (
+          <div className={storesClass}>
+            <a
+              href={isAndroid ? project.playStoreLink : project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${storeLinkClass} rounded-l-xl pl-3 pr-1 lg:pl-3.5`}
+            >
+              {project.ctaLabel && t(project.ctaLabel)}
+            </a>
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="App Store"
+              title="App Store"
+              className={`${storeLinkClass} px-1.5 text-violet-200`}
+            >
+              <FaApple aria-hidden="true" className={iconClass} />
+            </a>
+            <a
+              href={project.playStoreLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Google Play"
+              title="Google Play"
+              className={`${storeLinkClass} rounded-r-xl pl-1.5 pr-3 text-violet-200 lg:pr-3.5`}
+            >
+              <FaAndroid aria-hidden="true" className={iconClass} />
+            </a>
+          </div>
+        )}
+        {project.link && !unavailable && !project.playStoreLink && (
           <a href={project.link} target="_blank" rel="noopener noreferrer" className={primaryClass}>
             {project.ctaLabel ? t(project.ctaLabel) : t({ pt: "Visitar site", en: "Visit website" })}
-            {project.onAppStores ? (
-              <span className="inline-flex items-center gap-1.5 text-violet-200">
-                <FaApple aria-hidden="true" className="h-3.5 w-3.5" />
-                <FaAndroid aria-hidden="true" className="h-3.5 w-3.5" />
-                <span className="sr-only">{t({ pt: "iOS e Android", en: "iOS and Android" })}</span>
-              </span>
-            ) : (
-              <ArrowUpRight
-                aria-hidden="true"
-                className={`${iconClass} text-violet-200 transition-transform duration-200 group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5`}
-              />
-            )}
+            <ArrowUpRight
+              aria-hidden="true"
+              className={`${iconClass} text-violet-200 transition-transform duration-200 group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5`}
+            />
           </a>
         )}
         {project.caseStudy && (
