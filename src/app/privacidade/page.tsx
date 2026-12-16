@@ -31,15 +31,6 @@ const sections: Array<{ title: Bilingual; paragraphs: Bilingual[] }> = [
     ],
   },
   {
-    title: { pt: "Conteúdo incorporado de outros sites", en: "Embedded content from other websites" },
-    paragraphs: [
-      {
-        pt: "Esta página inclui uma publicação incorporada do LinkedIn. Esse conteúdo se comporta exatamente como se você estivesse visitando o LinkedIn diretamente: a plataforma pode coletar dados sobre sua visita, usar cookies próprios e monitorar sua interação com o conteúdo incorporado, especialmente se você tiver uma conta e estiver conectado ao LinkedIn. Recomendamos consultar a política de privacidade do LinkedIn para mais detalhes.",
-        en: "This page includes an embedded LinkedIn post. That content behaves exactly as if you were visiting LinkedIn directly: the platform may collect data about your visit, use its own cookies, and monitor your interaction with the embedded content, especially if you have an account and are logged into LinkedIn. We recommend checking LinkedIn's own privacy policy for more details.",
-      },
-    ],
-  },
-  {
     title: { pt: "Estatísticas de acesso (Vercel Analytics)", en: "Access statistics (Vercel Analytics)" },
     paragraphs: [
       {
@@ -80,7 +71,7 @@ const sections: Array<{ title: Bilingual; paragraphs: Bilingual[] }> = [
 export default function PrivacidadePage() {
   const { lang } = useLanguage();
   const t = (v: Bilingual) => tr(lang, v);
-  const lastUpdated = { pt: "15 de dezembro de 2026", en: "December 15, 2026" };
+  const lastUpdated = { pt: "16 de dezembro de 2026", en: "December 16, 2026" };
 
   return (
     <div className="min-h-screen font-sans relative isolate">
