@@ -854,13 +854,13 @@ export default function Page() {
                       </p>
                       <p className={techBioExpanded ? undefined : "hidden md:block"}>
                         {t({
-                          pt: "Graduado em Análise e Desenvolvimento de Sistemas (Farias Brito) e pós-graduado em Engenharia de Software com ênfase em DevOps (Unifor), pós-graduado em UX/UI e Produtos Digitais, especializado em Desenvolvimento de Softwares Fullstack (Digital College) e formações complementares em desenvolvimento de softwares e mobiles.",
+                          pt: "Graduado em Análise e Desenvolvimento de Sistemas (Farias Brito) e pós-graduado em Engenharia de Software com ênfase em DevOps (Unifor), pós-graduado em UX/UI e Produtos Digitais, especializado em Desenvolvimento de Software Full Stack (Digital College), com formações complementares em desenvolvimento de software e aplicações mobile.",
                           en: "I hold a degree in Systems Analysis and Development (Farias Brito), a postgraduate degree in Software Engineering with an emphasis on DevOps (Unifor) and a postgraduate degree in UX/UI and Digital Products, along with a specialization in Full Stack Software Development (Digital College) and further training in software and mobile development.",
                         })}
                       </p>
                       <p className={techBioExpanded ? undefined : "hidden md:block"}>
                         {t({
-                          pt: "Ao longo da minha trajetória, trabalhei na modernização de sistemas legados do setor público, desenvolvimento de design para produtos digitais, na arquitetura e implementação de soluções do zero no setor privado e em projetos internacionais, lidando com diferentes contextos tecnológicos, níveis de complexidade e desafios de negócio. Possuo proficiência em inglês no nível C1 (avançado), desenvolvida também por meio de intercâmbio acadêmico internacional promovido pela Seda College.",
+                          pt: "Ao longo da minha trajetória, trabalhei na modernização de sistemas legados do setor público, no desenvolvimento de design para produtos digitais, na arquitetura e implementação de soluções do zero no setor privado e em projetos internacionais, lidando com diferentes contextos tecnológicos, níveis de complexidade e desafios de negócio. Possuo proficiência em inglês no nível C1 (avançado), desenvolvida também por meio de intercâmbio acadêmico internacional promovido pela Seda College.",
                           en: "Throughout my career, I've worked on modernizing legacy systems in the public sector, designing digital products, architecting and implementing solutions from scratch in the private sector, and on international projects, dealing with different technology contexts, levels of complexity and business challenges. I'm proficient in English at C1 (advanced) level, which I also developed through an international academic exchange program run by Seda College.",
                         })}
                       </p>
