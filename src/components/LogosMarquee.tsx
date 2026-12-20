@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 // Logos rest in monochrome and show their original colours on hover. `colorSrc` is only
-// for logos whose `src` was redrawn in white and so has no colour to reveal.
+// for logos whose `src` was redrawn in white, or whose own colours are too dark for the strip.
 const LOGOS = [
   { src: "/images/logo-governo.webp", alt: "Governo do Ceará", href: "https://www.ceara.gov.br", tone: true },
   { src: "/images/logo-flixbus.png", alt: "FlixBus", scale: 3.4, href: "https://www.flixbus.com" },
@@ -15,7 +15,7 @@ const LOGOS = [
   { src: "/images/logo-com3.png", alt: "Com3 Brasil", scale: 0.85, href: "https://com3brasil.com.br" },
   { src: "/images/logo-movimenta.png", alt: "Movimenta Filmes", href: "https://2.0.movimentafilmes.com" },
   { src: "/images/logo-msf-advogados.webp", alt: "MSF Advogados", scale: 1.6, href: "https://sarrubboadvogados.com.br/" },
-  { src: "/images/logo-silva-advs.png", alt: "Silva & Duarte Advogados", scale: 1.65, href: "https://www.silvaeduarteadvogados.com" },
+  { src: "/images/logo-silva-advs.png", colorSrc: "/images/logo-silva-advs-color.webp", alt: "Silva & Duarte Advogados", scale: 1.65, href: "https://www.silvaeduarteadvogados.com" },
   { src: "/images/logo-ujvp.webp", alt: "UJVP CE", href: "https://ujvp.org.br/" },
   { src: "/images/logo-colegio-pmce.webp", colorSrc: "/images/logo-colegio-pmce-color.webp", alt: "2º Colégio da Polícia Militar do Ceará", scale: 1.95, href: "https://www.pm.ce.gov.br/2021/03/24/2o-colegio-da-pmce-coronel-hervano-macedo-junior-recebe-homenagem-da-alece/" },
   { src: "/images/logo-laredo.png", alt: "Grupo Laredo", scale: 1.15, href: "https://www.instagram.com/laredoatacadoevarejo/" },
