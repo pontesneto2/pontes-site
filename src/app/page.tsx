@@ -848,20 +848,20 @@ export default function Page() {
                     >
                       <p>
                         {t({
-                          pt: "Sou Engenheiro de Software com mais de 6 anos de experiência em desenvolvimento Web/Mobile e DevOps, e entusiasta de UX/UI. Tenho perfil multidisciplinar e atuo na construção de soluções digitais de ponta a ponta.",
-                          en: "I'm a Software Engineer with over 6 years of experience in Web/Mobile development and DevOps, and a UX/UI enthusiast. I have a multidisciplinary profile and work on building end-to-end digital solutions.",
+                          pt: "Sou Engenheiro de Software com mais de 6 anos de experiência no desenvolvimento de soluções Web e Mobile, arquitetura de sistemas e engenharia DevOps. Atuo de forma multidisciplinar na concepção, construção e evolução de produtos digitais, integrando engenharia, infraestrutura e experiência do usuário.",
+                          en: "I'm a Software Engineer with over 6 years of experience in Web and Mobile development, systems architecture and DevOps engineering. I take a multidisciplinary approach to designing, building and evolving digital products, bringing together engineering, infrastructure and user experience.",
                         })}
                       </p>
                       <p className={techBioExpanded ? undefined : "hidden md:block"}>
                         {t({
-                          pt: "Ao longo da minha trajetória, trabalhei em sistemas legados do setor público, construí soluções digitais do zero no setor privado e participei de projetos internacionais. Essa experiência me permitiu atuar em produtos digitais de diferentes complexidades.",
-                          en: "Throughout my career, I've worked on legacy systems in the public sector, built digital solutions from scratch in the private sector, and taken part in international projects. That experience let me work on digital products of varying complexity.",
+                          pt: "Graduado em Análise e Desenvolvimento de Sistemas (Farias Brito) e pós-graduado em Engenharia de Software com ênfase em DevOps (Unifor), pós-graduado em UX/UI e Produtos Digitais, especializado em Desenvolvimento de Softwares Fullstack (Digital College) e formações complementares em desenvolvimento de softwares e mobiles.",
+                          en: "I hold a degree in Systems Analysis and Development (Farias Brito), a postgraduate degree in Software Engineering with an emphasis on DevOps (Unifor) and a postgraduate degree in UX/UI and Digital Products, along with a specialization in Full Stack Software Development (Digital College) and further training in software and mobile development.",
                         })}
                       </p>
                       <p className={techBioExpanded ? undefined : "hidden md:block"}>
                         {t({
-                          pt: "Sou graduado em Análise e Desenvolvimento de Sistemas e pós-graduado em Engenharia de Software com ênfase em DevOps, além de ter diversas especializações e cursos na área.",
-                          en: "I hold a degree in Systems Analysis and Development and a postgraduate degree in Software Engineering with an emphasis on DevOps, along with several specializations and courses in the field.",
+                          pt: "Ao longo da minha trajetória, trabalhei na modernização de sistemas legados do setor público, desenvolvimento de design para produtos digitais, na arquitetura e implementação de soluções do zero no setor privado e em projetos internacionais, lidando com diferentes contextos tecnológicos, níveis de complexidade e desafios de negócio. Possuo proficiência em inglês no nível C1 (avançado), desenvolvida também por meio de intercâmbio acadêmico internacional promovido pela Seda College.",
+                          en: "Throughout my career, I've worked on modernizing legacy systems in the public sector, designing digital products, architecting and implementing solutions from scratch in the private sector, and on international projects, dealing with different technology contexts, levels of complexity and business challenges. I'm proficient in English at C1 (advanced) level, which I also developed through an international academic exchange program run by Seda College.",
                         })}
                       </p>
                       <button
